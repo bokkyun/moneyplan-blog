@@ -1,0 +1,28 @@
+{
+  "site": {
+    "name": "머니플랜",
+    "name_en": "MoneyPlan",
+    "tagline": "시그널로 찾고, 재무제표로 검증합니다",
+    "description": "KIS 시그널 스캔에서 신호가 많이 잡힌 종목 가운데 흑자이거나 매출·산업 성장률이 높고 부채비율이 100% 이하인 종목을 매일 한 편씩 분석하는 블로그입니다.",
+    "url": "https://moneyplan.ai.kr",
+    "lang": "ko",
+    "locale": "ko_KR",
+    "author": "최복균",
+    "email": "bchoi4284@gmail.com",
+    "theme_color": "#2a554a"
+  },
+  "promo": {
+    "name": "MoneyCal AI",
+    "url": "https://moneycalai.com",
+    "line": "공모주·청약·미국지표·매매 기록까지 한 캘린더에",
+    "cta": "무료로 시작하기"
+  },
+  "build": {
+    "posts_dir": "posts",
+    "pages_dir": "pages",
+    "data_dir": "data",
+    "templates_dir": "templates",
+    "static_dir": "static",
+    "out_dir": "dist"
+  }
+}

@@ -1,0 +1,37 @@
+<section class="hero">
+  <div class="wrap hero-inner">
+    <p class="hero-kicker">{{site_tagline}}</p>
+    <h1 class="hero-title">신호가 잡힌 종목을,<br />숫자로 다시 확인합니다</h1>
+    <p class="hero-desc">{{site_description}}</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="/posts/">종목 분석 보기</a>
+      <a class="btn btn-ghost" href="/about/">어떤 블로그인가요</a>
+    </div>
+    <ul class="hero-points">
+      <li><strong>흑자</strong> 기업 우선</li>
+      <li><strong>매출·산업</strong> 성장률 확인</li>
+      <li><strong>부채비율 100% 이하</strong></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    {{signal_board}}
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>최근 분석</h2>
+      {{more_link}}
+    </div>
+    {{latest_cards}}
+    {{latest_empty}}
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">{{cta_block}}</div>
+</section>
