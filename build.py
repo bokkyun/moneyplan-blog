@@ -543,6 +543,25 @@ class Site:
         self.published = [p for p in self.posts if not p["draft"]]
         self.pages = collect("pages")
         self.signals = self._signals()
+        self.analytics = cfg.get("analytics") or {}
+
+    # -- 애널리틱스 -------------------------------------------------------
+    def analytics_snippet(self) -> str:
+        """site.json 의 analytics.measurement_id 가 G-XXXX 형태로 설정돼 있으면
+        GA4 표준 gtag.js 스니펫을 돌려준다. 없으면 빈 문자열."""
+        mid = str(self.analytics.get("measurement_id", "")).strip()
+        if not re.match(r"^G-[A-Z0-9]{4,}$", mid):
+            return ""
+        mid = esc(mid)
+        return (
+            '<script async src="https://www.googletagmanager.com/gtag/js?id=%s"></script>\n'
+            '    <script>\n'
+            "      window.dataLayer = window.dataLayer || [];\n"
+            "      function gtag(){dataLayer.push(arguments);}\n"
+            "      gtag('js', new Date());\n"
+            "      gtag('config', '%s');\n"
+            '    </script>\n    '
+        ) % (mid, mid)
 
     # -- data -------------------------------------------------------------
     def _signals(self) -> dict:
@@ -603,6 +622,9 @@ class Site:
              path: str, active: str = "", og_type: str = "website",
              extra_head: str = "", jsonld: str = "") -> str:
         ctx = dict(ctx)
+        analytics = self.analytics_snippet()
+        if analytics:
+            extra_head = analytics + extra_head
         ctx.update({
             "html_lang": esc(self.site.get("lang", "ko")),
             "title": esc(title),
