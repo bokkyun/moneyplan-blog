@@ -16,7 +16,7 @@ SK하이닉스(000660)는 12월 11일 119만 4,000원에 거래를 마쳤습니�
 이번 글은 12월 11일 스캔의 상위 명단에 오른 종목은 아닙니다. 1~3분기에 영업이익 181조 원을 번 회사의 주가가 52주 최고가 298만 7,000원의 40% 수준까지 내려와 있습니다. 실적과 주가가 이렇게 반대로 움직일 때는 재무제표부터 다시 확인하는 것이 순서라고 봤습니다.
 
 <video autoplay loop muted playsinline width="100%" style="border-radius:14px;margin:1rem 0;border:1px solid #dde8e3;" preload="metadata">
-  <source src="/static/img/posts/2026-12-12-sk-hynix-q3-2026-hbm4-drawdown-signal.mp4" type="video/mp4" />
+  <source src="/static/img/posts/2026-12-12-sk-hynix-q3-2026-hbm4-drawdown-signal.mp4?v=2" type="video/mp4" />
 </video>
 
 ## SK하이닉스 실적, 재무제표에서 먼저 본 숫자
