@@ -4,7 +4,8 @@
 
 - 마크다운 글 한 개를 `posts/`에 넣고 `python3 build.py`를 실행하면
   HTML · RSS · sitemap이 함께 만들어집니다.
-- 빌드에 필요한 것은 **Python 3.9+ 표준 라이브러리뿐**입니다(외부 패키지 없음).
+- 빌드에 필요한 것은 **Python 3.9+ 표준 라이브러리**입니다. 썸네일까지 새로 만들 때만
+  Pillow(선택)를 씁니다 — 없으면 경고만 남기고 빌드는 그대로 진행됩니다.
 - Cloudflare Pages에서 `python3 build.py` → 출력 디렉토리 `dist`로 연결하면 끝입니다.
 
 ## 폴더 구조
@@ -36,7 +37,10 @@ moneyplan-blog/
 ├─ static/
 │  ├─ css/style.css      # 디자인 (색·타이포는 :root 변수만 고치면 됨)
 │  ├─ js/main.js         # 모바일 메뉴 등 최소 스크립트
-│  └─ img/               # favicon.svg, og-cover.png
+│  └─ img/               # favicon.svg, og-cover.png, thumbs/<slug>.png
+├─ scripts/
+│  ├─ gen_thumbs.py      # 글 썸네일 생성기 (모든 글이 같은 디자인)
+│  └─ fonts/             # Noto Sans KR Bold/Regular (OFL)
 └─ dist/                 # 빌드 결과 (커밋해 두면 빌드 없이도 서빙 가능)
 ```
 
@@ -87,6 +91,26 @@ python3 build.py     # dist/ 재생성
 결과물: `dist/index.html`, `dist/posts/<slug>/index.html`, `dist/posts/index.html`,
 `dist/about/index.html`, `dist/404.html`, `dist/rss.xml`, `dist/sitemap.xml`,
 `dist/robots.txt`, `dist/_headers`(Cloudflare Pages 캐시·보안 헤더).
+
+## 썸네일 (모든 글 공통 디자인)
+
+글마다 디자인은 같고 제목 글자만 바뀌는 1200x630 썸네일을 만듭니다.
+`build.py`가 자동으로 호출하므로 **새 글을 쓰고 `python3 build.py`만 돌리면**
+`static/img/thumbs/<slug>.png`가 함께 생기고, 홈 '최근 분석' 카드와
+글의 `og:image`·`twitter:image`·JSON-LD `image`에 자동으로 들어갑니다.
+
+```bash
+python3 scripts/gen_thumbs.py            # 제목이 바뀌었거나 파일이 없을 때만 생성
+python3 scripts/gen_thumbs.py --force    # 전체 재생성
+python3 build.py --force-thumbs          # 빌드하면서 전체 재생성
+```
+
+- 증분 판단은 `static/img/thumbs/.manifest.json`(slug → title)으로 합니다.
+- 디자인을 바꾸려면 `scripts/gen_thumbs.py`의 색·레이아웃 상수와
+  `DESIGN_VERSION`을 함께 올리세요(올리면 다음 빌드에서 전체 재생성).
+- Pillow 가 필요합니다(`pip install pillow`). 없으면 경고만 남기고 나머지
+  빌드는 그대로 진행됩니다. 한글 폰트는 `scripts/fonts/`에 들어 있어
+  다른 PC·서버에서도 글자가 깨지지 않습니다.
 
 ## 홈 상단 '오늘의 시그널' 보드
 

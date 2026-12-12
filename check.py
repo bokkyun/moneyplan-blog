@@ -9,6 +9,8 @@
 
 from __future__ import annotations
 
+import json
+import re
 import sys
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
@@ -16,6 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "dist"
+SITE_URL = json.loads((ROOT / "site.json").read_text(encoding="utf-8"))["site"]["url"].rstrip("/")
 
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link",
         "meta", "param", "source", "track", "wbr"}
@@ -84,6 +87,24 @@ def main() -> int:
                 target = target_for(value)
                 if target is not None and not target.exists():
                     problems.append("%s: 깨진 링크 %s" % (rel, value))
+
+        # og:image / twitter:image 가 사이트 안의 파일을 가리키면 실제로 있는지
+        for prop in ('<meta property="og:image" content="',
+                     '<meta name="twitter:image" content="'):
+            found = re.search(re.escape(prop) + '([^"]+)"', text)
+            if not found:
+                continue
+            url = found.group(1)
+            if url.startswith(SITE_URL + "/"):
+                target = DIST / url[len(SITE_URL) + 1:]
+                if not target.exists():
+                    problems.append("%s: SNS 썸네일 파일 없음 %s" % (rel, url))
+
+        # 글 페이지는 글마다 만든 썸네일을 og:image 로 가져야 한다
+        if len(rel.parts) == 3 and rel.parts[0] == "posts":
+            og = re.search(r'<meta property="og:image" content="([^"]+)"', text)
+            if not og or "/static/img/thumbs/" not in og.group(1):
+                problems.append("%s: 글 썸네일(og:image) 없음" % rel)
 
     for name in ("rss.xml", "sitemap.xml"):
         path = DIST / name

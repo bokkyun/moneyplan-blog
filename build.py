@@ -8,9 +8,10 @@ moneyplan-blog 정적 사이트 빌더.
 - `templates/`  : base / index / post / list / page / 404 + partials
 - `static/`     : css, js, img (그대로 dist/static 으로 복사)
 
-외부 라이브러리 없이 표준 라이브러리만 사용합니다.
-    python3 build.py            # dist/ 생성
+외부 라이브러리 없이 표준 라이브러리만 사용합니다. (글 썸네일 생성에만 Pillow 선택)
+    python3 build.py            # 썸네일 갱신 + dist/ 생성
     python3 build.py --clean    # dist/ 지우고 새로 생성
+    python3 build.py --force-thumbs   # 썸네일까지 전부 다시 생성
 """
 
 from __future__ import annotations
@@ -620,11 +621,15 @@ class Site:
 
     def page(self, template: str, ctx: dict, *, title: str, description: str,
              path: str, active: str = "", og_type: str = "website",
-             extra_head: str = "", jsonld: str = "") -> str:
+             extra_head: str = "", jsonld: str = "",
+             og_image: str | None = None) -> str:
         ctx = dict(ctx)
         analytics = self.analytics_snippet()
         if analytics:
             extra_head = analytics + extra_head
+        image_url = og_image or "/static/img/og-cover.png"
+        if image_url.startswith("/"):
+            image_url = self.base_url + image_url
         ctx.update({
             "html_lang": esc(self.site.get("lang", "ko")),
             "title": esc(title),
@@ -633,7 +638,7 @@ class Site:
             "og_type": og_type,
             "og_title": esc(title),
             "og_description": esc(description),
-            "og_image": esc(self.base_url + "/static/img/og-cover.png"),
+            "og_image": esc(image_url),
             "site_name": esc(self.site["name"]),
             "theme_color": esc(self.site.get("theme_color", "#2a554a")),
             "favicon_href": "/static/img/favicon.svg",
@@ -648,6 +653,13 @@ class Site:
         body = render_template(tpl(template), ctx, template)
         return render_template(tpl("base.html"), {"body": body, **ctx}, "base.html")
 
+    # -- 썸네일 -----------------------------------------------------------
+    @staticmethod
+    def thumb(slug: str) -> str | None:
+        """글 썸네일 경로. 아직 만들어지지 않았으면 None."""
+        rel = "static/img/thumbs/%s.png" % slug
+        return ("/" + rel) if (ROOT / rel).exists() else None
+
     # -- 목록 카드 ---------------------------------------------------------
     def cards(self, posts: list) -> str:
         if not posts:
@@ -658,8 +670,17 @@ class Site:
             if post["tags"]:
                 tags = '<div class="chips">%s</div>' % "".join(
                     '<span class="chip">#%s</span>' % _esc(str(t)) for t in post["tags"][:3])
+            thumb = self.thumb(post["slug"])
+            if thumb:
+                thumb_html = (
+                    '<div class="post-card-thumb"><img src="%s" alt="%s" '
+                    'width="1200" height="630" loading="lazy" /></div>'
+                    % (esc(thumb), esc(post["title"])))
+            else:
+                thumb_html = ""
             out.append(partial("post-card", {
                 "post_url": "/posts/%s/" % post["slug"],
+                "post_thumb": thumb_html,
                 "post_title": esc(post["title"]),
                 "post_desc": esc(post["description"]),
                 "post_date": esc(fmt_date(post["date"])),
@@ -768,7 +789,9 @@ def build(site: Site):
         if older:
             prev_next.append('<a class="pn-prev" href="/posts/%s/"><span>이전 글</span><strong>%s</strong></a>'
                              % (older["slug"], esc(older["title"])))
-        jsonld = json.dumps({
+        thumb = site.thumb(post["slug"])
+        og_image = (site.base_url + thumb) if thumb else None
+        jsonld_data = {
             "@context": "https://schema.org",
             "@type": "BlogPosting",
             "headline": post["title"],
@@ -779,7 +802,10 @@ def build(site: Site):
             "publisher": {"@type": "Organization", "name": site.site["name"]},
             "mainEntityOfPage": site.base_url + "/posts/%s/" % post["slug"],
             "inLanguage": "ko-KR",
-        }, ensure_ascii=False)
+        }
+        if og_image:
+            jsonld_data["image"] = [og_image]
+        jsonld = json.dumps(jsonld_data, ensure_ascii=False)
         page_html = site.page(
             "post.html",
             {
@@ -797,6 +823,7 @@ def build(site: Site):
             path="/posts/%s/" % post["slug"],
             active="posts",
             og_type="article",
+            og_image=og_image,
             extra_head='<script type="application/ld+json">%s</script>' % jsonld,
         )
         write(out_dir / "posts" / post["slug"] / "index.html", page_html)
@@ -899,9 +926,34 @@ def build(site: Site):
                                              out_dir.relative_to(ROOT)))
 
 
+def generate_thumbnails(posts: list) -> None:
+    """scripts/gen_thumbs.py 로 글 썸네일을 (증분) 생성한다.
+
+    Pillow 나 한글 폰트가 없으면 경고만 남기고 빌드는 그대로 진행한다.
+    """
+    path = ROOT / "scripts" / "gen_thumbs.py"
+    if not path.exists():
+        return
+    try:
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("gen_thumbs", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        result = module.generate_all(posts, force=("--force-thumbs" in sys.argv))
+    except Exception as exc:  # 썸네일 실패가 빌드를 막지 않게
+        print("[thumb] 경고: 썸네일 생성 실패: %s (계속 진행)" % exc, file=sys.stderr)
+        return
+    if result:
+        made, skipped, failed = result
+        if made or failed:
+            print("thumbs: %d개 생성, %d개 유지, %d개 실패" % (made, skipped, failed))
+
+
 def main():
     cfg = load_config()
     site = Site(cfg)
+    generate_thumbnails(site.published)
     build(site)
 
 
