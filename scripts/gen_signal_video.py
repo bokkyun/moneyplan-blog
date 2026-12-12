@@ -38,8 +38,10 @@ from PIL import Image, ImageDraw, ImageFont
 W, H = 1200, 676   # yuv420p는 짝수 크기 필요
 SS = 2                      # 슈퍼샘플링 배율
 FPS = 30
-SECONDS = 3.4
-N_FRAMES = int(round(SECONDS * FPS))   # 102
+ANIM_END = 3.0                 # 그래프·시그널·가격 애니메이션이 끝나는 시각
+HOLD = 10.0                    # 완성 화면 정지 홀드(초)
+SECONDS = ANIM_END + HOLD      # 13.0초 (총 길이)
+N_FRAMES = int(round(SECONDS * FPS))   # 390
 
 # 브랜드 색
 BG = "#f7faf8"
@@ -63,7 +65,7 @@ CHART_T0, CHART_T1 = 0.08, 1.78
 PILL_T0, PILL_T1 = 1.88, 2.28
 COUNT_T0, COUNT_T1 = 1.94, 2.44
 PRICE_T0 = 2.56
-FOOT_T0 = 2.66
+FOOT_T0 = 2.60
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -78,6 +80,7 @@ PLO = PHI = 0.0
 SIGNALS: dict = {}
 TOTAL = 0
 MARK_T: list = []
+LABEL_IDX: list = []
 TITLE_END = 706
 PILL_POS = "header"
 NAME = ""
@@ -228,7 +231,7 @@ def short_date(d8: str) -> str:
 
 def prepare(rows, signals, window, scan_label, ma_period):
     """전역 상태(차트·축·신호)를 채운다."""
-    global BARS, MAS, DATES, N, XW, TICKS, PLO, PHI, SIGNALS, TOTAL, MARK_T
+    global BARS, MAS, DATES, N, XW, TICKS, PLO, PHI, SIGNALS, TOTAL, MARK_T, LABEL_IDX
     global SCAN_LABEL, PRICE_LABEL, PRICE_VALUE, WEEK_TXT, SOURCE_TXT
 
     if len(rows) < ma_period + 1:
@@ -274,6 +277,36 @@ def prepare(rows, signals, window, scan_label, ma_period):
     TOTAL = sum(SIGNALS.values())
     n_sig = sum(1 for d in DATES if d in SIGNALS)
     MARK_T = [min(2.20, 1.78 + 0.11 * j) for j in range(n_sig)]
+
+    # x축 날짜 눈금: 2거래일 간격으로 촘촘히 + 시그널 발생일·마지막 종가일은 반드시
+    # 글자가 겹치면 일반 눈금만 뒤에서부터 제거한다.
+    must = {N - 1} | {i for i, dd in enumerate(DATES) if dd in SIGNALS}
+    cand = sorted(set(range(0, N, 2)) | must)
+    font_sz = 12.0
+    font = F(font_sz, False)
+
+    def _lab(i):
+        dd = DATES[i]
+        return "%d/%s" % (int(dd[4:6]), dd[6:])
+
+    def _lw(i):
+        return font.getlength(_lab(i)) / SS
+
+    picked = []
+    for i in cand:
+        half = _lw(i) / 2
+        if i in must:
+            picked.append(i)
+            continue
+        x = X(i)
+        if picked:
+            j = picked[-1]
+            if x - X(j) < _lw(j) / 2 + half + 6:
+                continue
+        picked.append(i)
+    if 0 not in picked:
+        picked.insert(0, 0)
+    LABEL_IDX = picked
 
     # 스캔 라벨: 분석일까지의 최근 5거래일(스캐너가 훑는 구간)
     if scan_label:
@@ -447,22 +480,24 @@ def draw_axes(img, d, t):
         d.line([(px(CL), px(y)), (px(CR), px(y))], fill=rgba(GRID, 210 * a), width=max(1, int(1 * SS)))
         text(d, (CL - 14, y), f"{v:,}", 13, rgba(SOFT, 235 * a), False, anchor="rm")
 
-    show_labels = set(range(0, N, 5)) | {N - 1}
     pp = ease_in_out((t - CHART_T0) / (CHART_T1 - CHART_T0))
     u = pp * (N - 1)
-    for i in range(N):
-        if i not in show_labels:
-            continue
+    for i in LABEL_IDX:
         dd = DATES[i]
         lab = f"{int(dd[4:6])}/{dd[6:]}"
-        y = CB + 12
+        y = CB + 13
         fade = max(0.0, min(1.0, (u - i + 3) / 3))
+        aa = a * fade
+        if aa <= 0:
+            continue
+        d.line([(px(X(i)), px(CB + 2)), (px(X(i)), px(CB + 7))],
+               fill=rgba(DEEP if i == N - 1 else SOFT, 150 * aa), width=max(1, int(1 * SS)))
         if i == N - 1:
-            text(d, (X(i), y), lab, 13.5, rgba(DEEP, 245 * a * fade), True, anchor="ma")
+            text(d, (X(i), y), lab, 12.5, rgba(DEEP, 245 * aa), True, anchor="ma")
         elif dd in SIGNALS:
-            text(d, (X(i), y), lab, 13, rgba(MINT_D, 240 * a * fade), True, anchor="ma")
+            text(d, (X(i), y), lab, 12, rgba(MINT_D, 240 * aa), True, anchor="ma")
         else:
-            text(d, (X(i), y), lab, 13, rgba(MUTED, 220 * a), False, anchor="ma")
+            text(d, (X(i), y), lab, 12, rgba(MUTED, 225 * aa), False, anchor="ma")
 
 
 def draw_chart(img, d, t):
@@ -589,7 +624,7 @@ def draw_footer(img, d, t):
 # ── 프레임 ───────────────────────────────────────────────────
 def render(fi):
     global TXT_LAYER, TXT_DRAW
-    t = fi / FPS
+    t = min(fi / FPS, ANIM_END)
     img = BG_IMG["img"].copy()
     d = ImageDraw.Draw(img, "RGBA")
     TXT_LAYER = Image.new("RGBA", img.size, (0, 0, 0, 0))
