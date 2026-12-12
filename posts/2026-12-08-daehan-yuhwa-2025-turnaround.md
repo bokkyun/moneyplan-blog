@@ -13,6 +13,10 @@ draft: false
 
 시그널은 관심이 몰렸다는 사실을 알려 줄 뿐, 그 다음을 보장하지는 않습니다. 그래서 순서를 바꿔 재무제표부터 확인했습니다.
 
+<video autoplay loop muted playsinline width="100%" style="border-radius:14px;margin:1rem 0;border:1px solid #dde8e3;" preload="metadata">
+  <source src="/static/img/posts/2026-12-08-daehan-yuhwa-2025-turnaround-signal.mp4" type="video/mp4" />
+</video>
+
 ## 대한유화를 고른 이유
 
 오늘 신호가 가장 많았던 종목은 리더스코스메틱과 웰크론한텍으로 각각 5건이었습니다. 다만 두 회사는 최근 사업연도 기준으로 영업이익이 적자이고(각각 -71억 원, -181억 원) 부채비율도 142.9%, 741.0%로 100%를 크게 넘습니다. 제가 정한 기준(흑자이거나 매출 성장률이 높을 것, 부채비율 100% 이하)에는 맞지 않아 이번 글에서는 제외했습니다.

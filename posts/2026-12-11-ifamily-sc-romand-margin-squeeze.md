@@ -15,6 +15,10 @@ draft: false
 
 시그널은 관심이 몰렸다는 사실을 알려 줄 뿐, 그 다음을 보장하지는 않습니다. 그래서 순서를 바꿔 재무제표부터 확인했습니다.
 
+<video autoplay loop muted playsinline width="100%" style="border-radius:14px;margin:1rem 0;border:1px solid #dde8e3;" preload="metadata">
+  <source src="/static/img/posts/2026-12-11-ifamily-sc-romand-margin-squeeze-signal.mp4" type="video/mp4" />
+</video>
+
 ## 롬앤(rom&nd) 운영사 아이패밀리에스씨를 고른 이유
 
 오늘 신호가 가장 많았던 국내 종목은 푸드나무와 나우IB로 각각 5건이었습니다. 다만 푸드나무는 2025년 매출 868억 원에 영업손실 82억 원이고 부채비율이 146.9%입니다. 나우IB는 여신전문금융회사(신기술사업금융·벤처캐피탈)라 매출과 부채의 성격이 제조업과 달라 같은 잣대로 비교하기 어렵습니다.

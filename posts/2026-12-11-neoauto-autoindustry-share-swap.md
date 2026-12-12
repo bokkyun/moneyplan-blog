@@ -17,6 +17,10 @@ draft: false
 
 여기서 확인할 것이 하나 있습니다. 주가가 오른 이유가 실적이 아니라 기대와 이벤트라면, 재무제표와 거래 조건을 따로 봐야 한다는 뜻입니다. 그래서 이번 글은 ① 지금 회사가 버는 돈, ② 주식교환의 구조와 가격, ③ 교환 뒤 시장에 나올 물량, 이 세 가지 순서로 정리했습니다.
 
+<video autoplay loop muted playsinline width="100%" style="border-radius:14px;margin:1rem 0;border:1px solid #dde8e3;" preload="metadata">
+  <source src="/static/img/posts/2026-12-11-neoauto-autoindustry-share-swap-signal.mp4" type="video/mp4" />
+</video>
+
 ## 네오오토가 하는 일 — 자동차 정밀 기어와 로봇 감속기
 
 네오오토는 자동차 변속기와 감속기에 들어가는 정밀 기어를 만듭니다. 피니언 기어, 디프 어셈블리 같은 부품이고, 8단 변속기·CVT·DCT용으로 나뉩니다. 2025년 사업보고서 기준 주요 납품처는 현대자동차와 기아, 현대트랜시스입니다. 현대차 협력사 평가에서 품질 부문 최고 등급(5-STAR)을 받았다고 회사는 적고 있습니다.
