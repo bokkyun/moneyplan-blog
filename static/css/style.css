@@ -1312,3 +1312,63 @@ p {
     animation: none !important;
   }
 }
+
+/* ------------------------------------------------- 3줄 요약 · 목차 · FAQ */
+.prose h2 { scroll-margin-top: 80px; }
+
+.tldr {
+  margin: 1.4rem 0 1rem;
+  padding: 16px 18px 14px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--deep);
+  border-radius: var(--radius);
+}
+.tldr-title {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--deep);
+  letter-spacing: 0.02em;
+}
+.tldr ul { margin: 0; padding-left: 1.15em; }
+.tldr li { margin: 4px 0; line-height: 1.65; color: var(--text); font-size: 15.5px; }
+.tldr li::marker { color: var(--accent); }
+
+.toc {
+  margin: 0 0 1.6rem;
+  padding: 12px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.toc summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--deep);
+}
+.toc ol { margin: 8px 0 2px; padding-left: 1.3em; }
+.toc li { margin: 3px 0; font-size: 14.5px; line-height: 1.55; }
+.toc a { color: var(--text-soft); text-decoration: none; }
+.toc a:hover { color: var(--accent-strong); text-decoration: underline; }
+
+.faq { margin-top: 2.4em; }
+.faq-item {
+  margin: 10px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.faq-item summary {
+  cursor: pointer;
+  padding: 12px 14px;
+  font-weight: 700;
+  color: var(--deep);
+  line-height: 1.5;
+  list-style: none;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::before { content: "Q. "; color: var(--accent); font-weight: 800; }
+.faq-item[open] summary { border-bottom: 1px solid var(--border); }
+.faq-item p { margin: 0; padding: 12px 14px 14px; line-height: 1.75; }

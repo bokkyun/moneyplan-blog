@@ -9,7 +9,9 @@
       <p class="post-lede">{{post_description}}</p>
       {{post_tags}}
     </header>
-    <div class="prose">{{post_body}}</div>
+    {{post_summary}}
+    {{post_toc}}
+    <div class="prose">{{post_body}}{{post_faq}}</div>
     {{cta_block}}
     {{prev_next}}
   </div>

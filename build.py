@@ -297,6 +297,10 @@ def _list_html(lines: list, start: int, base_indent: int):
     return "<%s>%s</%s>" % (tag, "".join(items), tag), i
 
 
+# 본문 h2 순번 (목차 앵커 sec-1, sec-2 …). collect()가 글마다 0으로 되돌린다.
+_H2_COUNTER = [0]
+
+
 def md_to_html(text: str) -> str:
     lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
     out: list = []
@@ -329,7 +333,11 @@ def md_to_html(text: str) -> str:
             level = len(m.group(1))
             if level == 1:
                 level = 2  # 본문 h1은 페이지 제목이 쓰므로 h2로 내린다
-            out.append("<h%d>%s</h%d>" % (level, inline(m.group(2)), level))
+            if level == 2:
+                _H2_COUNTER[0] += 1
+                out.append('<h2 id="sec-%d">%s</h2>' % (_H2_COUNTER[0], inline(m.group(2))))
+            else:
+                out.append("<h%d>%s</h%d>" % (level, inline(m.group(2)), level))
             i += 1
             continue
 
@@ -489,6 +497,7 @@ def collect(kind: str) -> list:
         slug = str(meta.get("slug") or path.stem)
         if not slug_ok(slug):
             slug = re.sub(r"[^a-z0-9\-_]+", "-", slug.lower()).strip("-") or "post"
+        _H2_COUNTER[0] = 0
         body_html = md_to_html(body)
         desc = str(meta.get("description") or "").strip()
         if not desc:
@@ -505,9 +514,77 @@ def collect(kind: str) -> list:
             "tags": meta.get("tags") or [],
             "draft": bool(meta.get("draft")) or path.stem.startswith("draft-"),
             "body_html": body_html,
+            "summary": _as_list(meta.get("summary")),
+            "faq": parse_faq(meta.get("faq")),
+            "toc": re.findall(r'<h2 id="(sec-\d+)">(.*?)</h2>', body_html),
         })
     items.sort(key=lambda it: (iso_date(it["date"]), it["slug"]), reverse=True)
     return items
+
+
+def _as_list(value) -> list:
+    if not value:
+        return []
+    if isinstance(value, str):
+        return [value]
+    return [str(v) for v in value if str(v).strip()]
+
+
+def parse_faq(value) -> list:
+    """faq 항목 '질문 :: 답변' 목록 → [(질문, 답변)]"""
+    pairs = []
+    for item in _as_list(value):
+        if "::" not in item:
+            continue
+        q, a = item.split("::", 1)
+        if q.strip() and a.strip():
+            pairs.append((q.strip(), a.strip()))
+    return pairs
+
+
+def summary_html(items: list) -> str:
+    if not items:
+        return ""
+    lis = "".join("<li>%s</li>" % inline(x) for x in items)
+    return ('<section class="tldr" aria-label="3줄 요약">'
+            '<p class="tldr-title">3줄 요약</p><ul>%s</ul></section>' % lis)
+
+
+def toc_html(toc: list, has_faq: bool) -> str:
+    entries = list(toc)
+    if has_faq:
+        entries.append(("faq", "자주 묻는 질문"))
+    if len(entries) < 3:
+        return ""
+    lis = "".join('<li><a href="#%s">%s</a></li>' % (anchor, label) for anchor, label in entries)
+    return ('<details class="toc" open><summary>목차</summary>'
+            '<nav aria-label="목차"><ol>%s</ol></nav></details>' % lis)
+
+
+def faq_html(pairs: list) -> str:
+    if not pairs:
+        return ""
+    items = "".join(
+        '<details class="faq-item"><summary>%s</summary><p>%s</p></details>'
+        % (inline(q), inline(a)) for q, a in pairs)
+    return '<section class="faq"><h2 id="faq">자주 묻는 질문</h2>%s</section>' % items
+
+
+def faq_jsonld(pairs: list) -> str:
+    if not pairs:
+        return ""
+    data = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {"@type": "Question", "name": html.unescape(plain(inline(q))),
+             "acceptedAnswer": {"@type": "Answer", "text": html.unescape(plain(inline(a)))}}
+            for q, a in pairs
+        ],
+    }
+    # 중첩 객체의 '}}'가 템플릿 변수 검사에 걸리지 않도록 띄워 쓴다(JSON으로는 동일).
+    text = json.dumps(data, ensure_ascii=False).replace("}}", "} }")
+    return '<script type="application/ld+json">%s</script>' % text
 
 
 def tag_list(tags) -> str:
@@ -642,7 +719,7 @@ class Site:
             "site_name": esc(self.site["name"]),
             "theme_color": esc(self.site.get("theme_color", "#2a554a")),
             "favicon_href": "/static/img/favicon.svg",
-            "css_href": "/static/css/style.css?v=1",
+            "css_href": "/static/css/style.css?v=2",
             "js_href": "/static/js/main.js?v=1",
             "header": self.header(active),
             "banner_top": self.banner(),
@@ -814,7 +891,10 @@ def build(site: Site):
                 "post_date": esc(fmt_date(post["date"])),
                 "post_updated": ("수정 " + esc(fmt_date(post["updated"]))) if post["updated"] else "",
                 "post_tags": tag_list(post["tags"]),
+                "post_summary": summary_html(post["summary"]),
+                "post_toc": toc_html(post["toc"], bool(post["faq"])),
                 "post_body": post["body_html"],
+                "post_faq": faq_html(post["faq"]),
                 "cta_block": site.cta(),
                 "prev_next": ('<nav class="post-nav">%s</nav>' % "".join(prev_next)) if prev_next else "",
             },
@@ -824,7 +904,7 @@ def build(site: Site):
             active="posts",
             og_type="article",
             og_image=og_image,
-            extra_head='<script type="application/ld+json">%s</script>' % jsonld,
+            extra_head='<script type="application/ld+json">%s</script>' % jsonld + faq_jsonld(post["faq"]),
         )
         write(out_dir / "posts" / post["slug"] / "index.html", page_html)
 

@@ -5,10 +5,12 @@
 - 템플릿 변수({{...}})가 남아 있지 않은지
 - rss.xml / sitemap.xml 이 올바른 XML인지
 - HTML 태그 짝이 맞는지(간단 검사)
+- 글마다 3줄 요약·FAQ가 있고 description이 70~160자인지
 """
 
 from __future__ import annotations
 
+import html
 import json
 import re
 import sys
@@ -99,6 +101,18 @@ def main() -> int:
                 target = DIST / url[len(SITE_URL) + 1:]
                 if not target.exists():
                     problems.append("%s: SNS 썸네일 파일 없음 %s" % (rel, url))
+
+        # 글 페이지: 3줄 요약 · FAQ · description 길이
+        if len(rel.parts) == 3 and rel.parts[0] == "posts":
+            if 'class="tldr"' not in text:
+                problems.append("%s: 3줄 요약(frontmatter summary) 없음" % rel)
+            if 'class="faq"' not in text:
+                problems.append("%s: FAQ(frontmatter faq) 없음" % rel)
+            desc = re.search(r'<meta name="description" content="([^"]*)"', text)
+            if desc:
+                length = len(html.unescape(desc.group(1)))
+                if not 70 <= length <= 160:
+                    problems.append("%s: description %d자 (70~160자 권장)" % (rel, length))
 
         # 글 페이지는 글마다 만든 썸네일을 og:image 로 가져야 한다
         if len(rel.parts) == 3 and rel.parts[0] == "posts":
