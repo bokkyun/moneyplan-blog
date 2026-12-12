@@ -246,15 +246,28 @@ def fit_title(text: str, max_w: float, max_h: float):
 
 def _gradient(size):
     from PIL import Image
-    import numpy as np
 
     w, h = size
-    ys = np.linspace(0.0, 1.0, h, dtype=np.float32).reshape(h, 1, 1)
-    top = np.array(BG_TOP, dtype=np.float32).reshape(1, 1, 3)
-    bottom = np.array(BG_BOTTOM, dtype=np.float32).reshape(1, 1, 3)
-    rows = top + (bottom - top) * ys
-    arr = np.repeat(rows, w, axis=1).astype(np.uint8)
-    return Image.fromarray(arr, "RGB").convert("RGBA")
+    try:
+        import numpy as np
+    except ImportError:
+        np = None
+
+    if np is not None:
+        ys = np.linspace(0.0, 1.0, h, dtype=np.float32).reshape(h, 1, 1)
+        top = np.array(BG_TOP, dtype=np.float32).reshape(1, 1, 3)
+        bottom = np.array(BG_BOTTOM, dtype=np.float32).reshape(1, 1, 3)
+        rows = top + (bottom - top) * ys
+        arr = np.repeat(rows, w, axis=1).astype(np.uint8)
+        return Image.fromarray(arr, "RGB").convert("RGBA")
+
+    # numpy 가 없으면 1px 짜리 세로 그라데이션을 늘려 쓴다.
+    strip = Image.new("RGB", (1, h))
+    for y in range(h):
+        t = y / max(1, h - 1)
+        strip.putpixel((0, y), tuple(round(BG_TOP[i] + (BG_BOTTOM[i] - BG_TOP[i]) * t)
+                                    for i in range(3)))
+    return strip.resize((w, h), Image.BILINEAR).convert("RGBA")
 
 
 def _badge_icon(draw, x: float, y: float, size: float, scale: float):
