@@ -18,7 +18,7 @@ draft: false
 여기서 확인할 것이 하나 있습니다. 주가가 오른 이유가 실적이 아니라 기대와 이벤트라면, 재무제표와 거래 조건을 따로 봐야 한다는 뜻입니다. 그래서 이번 글은 ① 지금 회사가 버는 돈, ② 주식교환의 구조와 가격, ③ 교환 뒤 시장에 나올 물량, 이 세 가지 순서로 정리했습니다.
 
 <video autoplay loop muted playsinline width="100%" style="border-radius:14px;margin:1rem 0;border:1px solid #dde8e3;" preload="metadata">
-  <source src="/static/img/posts/2026-12-11-neoauto-autoindustry-share-swap-signal.mp4?v=2" type="video/mp4" />
+  <source src="/static/img/posts/2026-12-11-neoauto-autoindustry-share-swap-signal.mp4?v=3" type="video/mp4" />
 </video>
 
 ## 네오오토가 하는 일 — 자동차 정밀 기어와 로봇 감속기
