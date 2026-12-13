@@ -257,9 +257,11 @@ MACD_STEPS = [0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000,
 # ── 영상 한 편 ───────────────────────────────────────────────
 class BreakoutVideo:
     def __init__(self, code, name, end, signals=None, rows=None, font_bold=BOLD, font_reg=REG,
-                 signal_items=None):
+                 signal_items=None, sig_title=None, sig_sub=None):
         self.code = code
         self.name = name
+        self.sig_title = sig_title or "지난주 매수 신호"
+        self.sig_sub = sig_sub or "12/07 ~ 12/11 · KIS 스캔"
         self.end = norm_date(end)
         self.font_bold = str(font_bold)
         self.font_reg = str(font_reg)
@@ -348,10 +350,9 @@ class BreakoutVideo:
         self.txt_layer = Image.new("RGBA", self.bg.size, (0, 0, 0, 0))
         self.txt_draw = ImageDraw.Draw(self.txt_layer, "RGBA")
 
-        # x축 눈금: 2거래일 간격 + 이벤트일 + 신호일 + 마지막일
+        # x축 눈금: 2거래일 간격 + 이벤트일 + 마지막일 (신호일은 패널·마커가 알려 주므로 생략)
         ev_idx = {e["idx"] for e in self.events}
-        sig_idx = {self.dates.index(it["d"]) for it in self.sig_items if it["d"] in self.dates}
-        self.strong_idx = ev_idx | sig_idx
+        self.strong_idx = ev_idx
         idxs = sorted({i for i in range(0, self.NPTS, 2)} | self.strong_idx | {self.NPTS - 1})
         idxs = [i for i in idxs
                 if i in self.strong_idx or i == self.NPTS - 1
@@ -369,16 +370,18 @@ class BreakoutVideo:
         """신호 마커(번호 원) 자리. 같은 날 신호는 그날 종가 위로 세로로 쌓는다."""
         self.chip_pos = [None] * len(self.sig_items)
         self.chip_anchor = {}
+        self.chip_r = 10.2 if len(self.sig_items) <= 8 else 8.6
         dts = []
         for it in self.sig_items:
             if it["d"] not in dts:
                 dts.append(it["d"])
         ncol = max(1, len(dts))
+        spacing = 16.0 if ncol <= 2 else 26.0
         for g, dt in enumerate(dts):
             if dt not in self.dates:
                 continue
             idx = self.dates.index(dt)
-            cx = self.X(idx) + (g - (ncol - 1) / 2.0) * 16.0
+            cx = self.X(idx) + (g - (ncol - 1) / 2.0) * spacing
             self.chip_anchor[dt] = (cx, self.YP(self.closes[idx]))
         for dt in dts:
             if dt not in self.chip_anchor:
@@ -388,7 +391,7 @@ class BreakoutVideo:
             cx, cy = self.chip_anchor[dt]
             step = 26.0
             if n > 1:
-                step = min(step, max(11.0, (cy - 16.0 - (self.P1_T + 12)) / (n - 1)))
+                step = min(step, max(2 * self.chip_r + 3.0, (cy - 18.0 - (self.P1_T + 12)) / (n - 1)))
             for k, i in enumerate(nums):
                 y = cy - 16.0 - (n - 1 - k) * step
                 self.chip_pos[i] = (cx, max(y, self.P1_T + 12))
@@ -934,6 +937,10 @@ class BreakoutVideo:
                           int(max(0, x0)) // 2:int(x1) // 2 + 1].sum()
             dist = math.hypot((x0 + x1) / 2 - cx, (y0 + y1) / 2 - cy)
             s = ov * 110 + dist * 0.30 + (0 if (pref is None or k == pref) else 6)
+            # 번호 마커는 카드에 가리면 안 된다
+            for pos in self.chip_pos:
+                if pos and x0 - 8 <= pos[0] <= x1 + 8 and y0 - 8 <= pos[1] <= y1 + 8:
+                    s += 1e9
             if best_s is None or s < best_s:
                 best, best_s = (x0, y0, x1, y1), s
         if best is None:
@@ -952,6 +959,12 @@ class BreakoutVideo:
             bounds = ((self.CL - 6, self.P1_T - 8, self.CR - 4, self.P1_B - 6)
                       if e["panel"] == "p"
                       else (self.CL - 6, self.P2_T - 4, self.CR - 4, self.P2_B - 2))
+            if self.sig_items and e["panel"] == "p":
+                # 번호 마커 열(오른쪽)을 침범하지 않도록 카드 오른쪽 한계를 당긴다
+                xs = [p[0] for p in self.chip_pos if p]
+                if xs:
+                    bounds = (bounds[0], bounds[1],
+                              max(bounds[0] + w + 20, min(xs) - 14), bounds[3])
             r = self.place_card(e["x"], e["y"], w, h, bounds,
                                 pref=None if self.sig_items else 0)
             p = ease_out(age / 0.26)
@@ -967,7 +980,8 @@ class BreakoutVideo:
             return
         n = len(self.sig_items)
         x0, x1 = 858.0, 1138.0
-        y0, y1 = 150.0, 594.0
+        y0 = 150.0
+        y1 = min(594.0, y0 + 66.0 + n * 47.5)
         px = self.px
 
         sh = Image.new("RGBA", (int((x1 - x0) * SS) + 60, int((y1 - y0) * SS) + 60), (0, 0, 0, 0))
@@ -982,9 +996,9 @@ class BreakoutVideo:
         d.rounded_rectangle([px(x0), px(y0), px(x1), px(y1)], radius=px(10),
                             outline=rgba((222, 237, 229), 255 * a), width=max(1, int(1.2 * SS)))
 
-        self.text((x0 + 16, y0 + 12), "지난주 매수 신호", 14.5, rgba(DEEP, 255 * a), True, ls=-0.1)
+        self.text((x0 + 16, y0 + 12), self.sig_title, 14.5, rgba(DEEP, 255 * a), True, ls=-0.1)
         self.text((x1 - 16, y0 + 7), f"{n}건", 22, rgba(ACCENT, 255 * a), True, anchor="ra", ls=-0.5)
-        self.text((x0 + 16, y0 + 33), "12/07 ~ 12/11 · KIS 스캔", 10.8, rgba(SOFT, 250 * a), False)
+        self.text((x0 + 16, y0 + 33), self.sig_sub, 10.8, rgba(SOFT, 250 * a), False)
         d.line([(px(x0 + 14), px(y0 + 52)), (px(x1 - 14), px(y0 + 52))],
                fill=rgba(GRID, 240 * a), width=max(1, int(1 * SS)))
 
@@ -1012,12 +1026,12 @@ class BreakoutVideo:
                 col, tc = rgba(ACCENT, 255 * a), rgba((255, 255, 255), 255 * a)
             else:
                 col, tc = rgba((226, 235, 230), 255 * a), rgba(SOFT, 255 * a)
-            r = 8.4
+            r = min(8.4, step * 0.32)
             d.ellipse([px(cx - r), px(cy - r), px(cx + r), px(cy + r)], fill=col)
-            self.text((cx, cy + 0.4), str(i + 1), 9.4, tc, True, anchor="mm")
-            self.text((x0 + 42, ry + (step - 5) / 2 - 8), fmt_date(it["d"]), 10.8,
+            self.text((cx, cy + 0.4), str(i + 1), min(9.4, step * 0.34), tc, True, anchor="mm")
+            self.text((x0 + 42, cy - 8), fmt_date(it["d"]), 10.8,
                       rgba(MUTED, 245 * a), False)
-            self.text((x0 + 84, ry + (step - 5) / 2 - 8.5), it["name"], 13.2,
+            self.text((x0 + 84, cy - 8.5), it["name"], min(13.2, step * 0.46),
                       rgba(TEXT if on else MUTED, 252 * a), not on)
 
     def draw_signal_chips(self, t, img):
@@ -1045,16 +1059,16 @@ class BreakoutVideo:
             x, y = pos
             rt = clamp01(age / 0.85)
             if rt < 1:
-                r = 10.4 + 21 * ease_out(rt)
+                r = self.chip_r + 21 * ease_out(rt)
                 d.ellipse([px(x - r), px(y - r), px(x + r), px(y + r)],
                           outline=rgba(ACCENT, 205 * (1 - rt) ** 1.6),
                           width=max(1, int(2.1 * SS)))
             s = ease_back(age / 0.26, 2.2)
-            r = 10.2 * max(0.18, s)
+            r = self.chip_r * max(0.18, s)
             d.ellipse([px(x - r), px(y - r), px(x + r), px(y + r)],
                       fill=(255, 255, 255, 255), outline=rgba(ACCENT, 255),
                       width=max(1, int(2.0 * SS)))
-            self.text((x, y + 0.6), str(i + 1), 10.0, rgba(ACCENT, 255), True, anchor="mm")
+            self.text((x, y + 0.6), str(i + 1), self.chip_r * 0.98, rgba(ACCENT, 255), True, anchor="mm")
 
     def draw_footer(self, t):
         a = ease_out((t - 0.55) / 0.5)
@@ -1146,6 +1160,8 @@ def main(argv=None):
     ap.add_argument("--signals", default=None, help="스캔 시그널 JSON 문자열 또는 파일 경로 (폴백/보조)")
     ap.add_argument("--signal-list", default=None,
                     help="여러 건 신호 목록 JSON 파일: [{\"date\":\"2026-12-09\",\"name\":\"20일선 돌파\"}, ...]")
+    ap.add_argument("--signal-title", default=None, help="신호 패널 제목 (기본: 지난주 매수 신호)")
+    ap.add_argument("--signal-sub", default=None, help="신호 패널 부제 (기본: 12/07 ~ 12/11 · KIS 스캔)")
     ap.add_argument("--out", default=None, help="출력 mp4 경로")
     ap.add_argument("--data", default=None, help="네이버 조회 대신 사용할 일봉 JSON 파일")
     ap.add_argument("--stills", action="store_true", help="mp4 대신 확인용 스틸 PNG 생성")
@@ -1170,6 +1186,7 @@ def main(argv=None):
     video = BreakoutVideo(
         args.code, args.name, args.end, signals=args.signals, rows=rows,
         font_bold=args.font, font_reg=args.font_reg, signal_items=items,
+        sig_title=args.signal_title, sig_sub=args.signal_sub,
     )
     print(video.summary())
 

@@ -23,7 +23,7 @@ draft: false
 시그널은 관심이 몰렸다는 사실을 알려 줄 뿐, 그 다음을 보장하지는 않습니다. 그래서 순서를 바꿔 재무제표부터 확인했습니다.
 
 <video autoplay loop muted playsinline width="100%" style="border-radius:14px;margin:1rem 0;border:1px solid #dde8e3;" preload="metadata">
-  <source src="/static/img/posts/2026-12-08-daehan-yuhwa-2025-turnaround-signal.mp4?v=3" type="video/mp4" />
+  <source src="/static/img/posts/2026-12-08-daehan-yuhwa-2025-turnaround-signal.mp4?v=4" type="video/mp4" />
 </video>
 
 ## 대한유화를 고른 이유
