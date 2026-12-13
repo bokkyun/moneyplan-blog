@@ -20,6 +20,12 @@ SMA20을 계산하고 최근 25거래일을 2단 차트(상단 주가+20일선 /
   ["2026-12-09", "2026-12-03"]
   {"2026-12-09": "MACD 골든크로스, 20일선 돌파"}
   [{"date": "2026-12-09", "label": "MACD 골든크로스"}, ...]
+
+--signal-list 는 여러 건(예: 한 주 8건)의 스캔 신호를 날짜 순서대로 하나씩
+점등하는 모드다. 차트 폭을 줄이고 오른쪽에 신호 목록 패널을 두며, 각 신호는
+차트 위 ①~⑧ 번호 마커로 켜지고 같은 날 신호는 세로로 쌓아 겹치지 않게 한다.
+애니메이션(마지막 점등 + 0.9초) 뒤 10초 정지 홀드가 붙는다.
+  [{"date": "2026-12-09", "name": "20일선 돌파"}, ...]
 """
 from __future__ import annotations
 
@@ -40,6 +46,12 @@ SS = 2                      # 슈퍼샘플링 배율
 FPS = 30
 DUR = 13.2                  # 3.2초 애니메이션 + 10초 정지 홀드
 NF = int(round(DUR * FPS))  # 396 frames
+
+# 신호 목록 모드(--signal-list) 타이밍
+SIG_T0 = 3.20               # 첫 신호 점등 시각
+SIG_STEP = 0.40             # 신호 사이 간격
+SIG_TAIL = 0.90             # 마지막 점등 뒤 여운
+HOLD = 10.0                 # 애니메이션 종료 뒤 정지 홀드
 
 WIN = 25                    # 최근 25거래일 구간
 HIST = 180                  # 최소 조회 거래일
@@ -244,13 +256,19 @@ MACD_STEPS = [0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000,
 
 # ── 영상 한 편 ───────────────────────────────────────────────
 class BreakoutVideo:
-    def __init__(self, code, name, end, signals=None, rows=None, font_bold=BOLD, font_reg=REG):
+    def __init__(self, code, name, end, signals=None, rows=None, font_bold=BOLD, font_reg=REG,
+                 signal_items=None):
         self.code = code
         self.name = name
         self.end = norm_date(end)
         self.font_bold = str(font_bold)
         self.font_reg = str(font_reg)
         self.sig_map = load_signals(signals)
+        self.sig_items = []
+        for it in (signal_items or []):
+            d = norm_date(it.get("date") or it.get("d") or "")
+            nm = (it.get("name") or it.get("label") or "").strip()
+            self.sig_items.append({"d": d, "name": nm})
 
         self.rows = rows or fetch_daily(code, self.end)
         self.rows = [r for r in self.rows if r["date"] <= self.end]
@@ -274,8 +292,8 @@ class BreakoutVideo:
         self.hist = [m - s for m, s in zip(self.macd, self.sig)]
         self.NPTS = WIN
 
-        # 좌표계
-        self.CL, self.CR = 112, 1128
+        # 좌표계 (신호 목록 모드에서는 오른쪽에 패널을 두느라 차트 폭을 줄인다)
+        self.CL, self.CR = 112, (852 if self.sig_items else 1128)
         self.RPAD = 54
         self.P1_T, self.P1_B = 158, 400
         self.P2_T, self.P2_B = 436, 590
@@ -296,6 +314,9 @@ class BreakoutVideo:
 
         # 이벤트
         self.events = self._find_events()
+        if self.sig_items:
+            # 스캔 신호는 패널이 설명하므로 폴백 시그널 이벤트를 만들지 않는다
+            self.events = [e for e in self.events if e["kind"] in ("ma", "macd")]
 
         # 애니메이션 타이밍
         self.T_AXIS = 0.30
@@ -309,6 +330,16 @@ class BreakoutVideo:
             self.T_B = 2.55
         self._schedule()
 
+        if self.sig_items:
+            # 신호 8건을 먼저 다 그려 두고, 목록 패널과 번호 마커를 순서대로 켠다
+            self.T_B, self.T_DRAW1 = 1.95, 2.45
+            self._schedule()
+            self.DUR = SIG_T0 + (len(self.sig_items) - 1) * SIG_STEP + SIG_TAIL + HOLD
+        else:
+            self.DUR = DUR
+        self.NF = int(round(self.DUR * FPS))
+        self._build_chip_layout()
+
         # 배경/점유맵/폰트
         self._fc = {}
         self.occ = self._build_occ()
@@ -317,16 +348,50 @@ class BreakoutVideo:
         self.txt_layer = Image.new("RGBA", self.bg.size, (0, 0, 0, 0))
         self.txt_draw = ImageDraw.Draw(self.txt_layer, "RGBA")
 
-        # x축 눈금: 2거래일 간격 + 이벤트일 + 마지막일
+        # x축 눈금: 2거래일 간격 + 이벤트일 + 신호일 + 마지막일
         ev_idx = {e["idx"] for e in self.events}
-        idxs = sorted({i for i in range(0, self.NPTS, 2)} | ev_idx | {self.NPTS - 1})
+        sig_idx = {self.dates.index(it["d"]) for it in self.sig_items if it["d"] in self.dates}
+        self.strong_idx = ev_idx | sig_idx
+        idxs = sorted({i for i in range(0, self.NPTS, 2)} | self.strong_idx | {self.NPTS - 1})
         idxs = [i for i in idxs
-                if i in ev_idx or i == self.NPTS - 1
-                or all(abs(self.X(i) - self.X(j)) > 52 for j in ev_idx)]
+                if i in self.strong_idx or i == self.NPTS - 1
+                or all(abs(self.X(i) - self.X(j)) > 52 for j in self.strong_idx)]
         self.XL_IDX = idxs
 
         self.cross_types = sorted({e["kind"] for e in self.events if e["kind"] in ("ma", "macd")})
         self.has_signal_event = any(e["kind"] == "signal" for e in self.events)
+
+    # ── 신호 마커 배치 ──
+    def sig_time(self, i):
+        return SIG_T0 + i * SIG_STEP
+
+    def _build_chip_layout(self):
+        """신호 마커(번호 원) 자리. 같은 날 신호는 그날 종가 위로 세로로 쌓는다."""
+        self.chip_pos = [None] * len(self.sig_items)
+        self.chip_anchor = {}
+        dts = []
+        for it in self.sig_items:
+            if it["d"] not in dts:
+                dts.append(it["d"])
+        ncol = max(1, len(dts))
+        for g, dt in enumerate(dts):
+            if dt not in self.dates:
+                continue
+            idx = self.dates.index(dt)
+            cx = self.X(idx) + (g - (ncol - 1) / 2.0) * 16.0
+            self.chip_anchor[dt] = (cx, self.YP(self.closes[idx]))
+        for dt in dts:
+            if dt not in self.chip_anchor:
+                continue
+            nums = [i for i, it in enumerate(self.sig_items) if it["d"] == dt]
+            n = len(nums)
+            cx, cy = self.chip_anchor[dt]
+            step = 26.0
+            if n > 1:
+                step = min(step, max(11.0, (cy - 16.0 - (self.P1_T + 12)) / (n - 1)))
+            for k, i in enumerate(nums):
+                y = cy - 16.0 - (n - 1 - k) * step
+                self.chip_pos[i] = (cx, max(y, self.P1_T + 12))
 
     # ── 좌표 ──
     def X(self, i):
@@ -541,6 +606,10 @@ class BreakoutVideo:
             y = self.YM(self.hist[i])
             d.rectangle([self.X(i) - bw / 2 - 3, min(y, self.Y0M) - 3,
                          self.X(i) + bw / 2 + 3, max(y, self.Y0M) + 3], fill=255)
+        for pos in self.chip_pos:
+            if pos:
+                x, y = pos
+                d.ellipse([x - 17, y - 17, x + 17, y + 17], fill=255)
         return np.asarray(im) > 0
 
     # ── 그리기 ──
@@ -602,6 +671,8 @@ class BreakoutVideo:
             sub = "· MACD 골든크로스"
         else:
             sub = "· 스캔 시그널"
+        if self.sig_items:
+            sub += f" + 신호 {len(self.sig_items)}건"
         self.text((72 + w1 + 19 + w2, yt), sub, 30, rgba(TEXT, 250 * a), True, ls=-0.4)
 
     def draw_header_right(self, t):
@@ -684,18 +755,14 @@ class BreakoutVideo:
 
     def _label_rows(self):
         """날짜 눈금이 서로 겹치지 않도록 둘째 줄로 내리는 인덱스를 정한다."""
-        last = self.NPTS - 1
-        ev = sorted({e["idx"] for e in self.events})
-        rows = {last: 0}
-        for i in ev:
-            if i == last:
-                continue
-            clash = any(j != i and r == 0 and abs(self.X(i) - self.X(j)) < 52 for j, r in rows.items())
-            rows[i] = 1 if clash else 0
-            if rows[i] == 1:
-                clash2 = any(j != i and r == 1 and abs(self.X(i) - self.X(j)) < 52 for j, r in rows.items())
-                if clash2:
-                    rows[i] = 0
+        rows = {}
+        for i in sorted(self.XL_IDX, key=lambda k: -self.X(k)):
+            for r in (0, 1):
+                if all(rows.get(j, 0) != r or abs(self.X(i) - self.X(j)) >= 44 for j in rows):
+                    rows[i] = r
+                    break
+            else:
+                rows[i] = 0
         return rows
 
     def draw_xlabels(self, t, u):
@@ -703,7 +770,7 @@ class BreakoutVideo:
         if a <= 0:
             return
         base_y = 606
-        ev_idx = {e["idx"] for e in self.events}
+        ev_idx = getattr(self, "strong_idx", {e["idx"] for e in self.events})
         rows = getattr(self, "_rows", None)
         if rows is None:
             rows = self._rows = self._label_rows()
@@ -852,6 +919,12 @@ class BreakoutVideo:
             (cx - gap - w - 60, cy - 22 - h), (cx - gap - w - 20, cy + 26),
             (cx - w / 2, cy - 66 - h),
         ]
+        if self.sig_items:
+            # 신호 마커와의 겹침만 피하면 되는 빈 자리를 더 넓게 찾는다
+            x0b, y0b, x1b, y1b = bounds[0], bounds[1], bounds[2], bounds[3]
+            xs = [x0b + (x1b - x0b - w) * k / 6 for k in range(7)]
+            ys = [y0b + (y1b - y0b - h) * k / 3 for k in range(4)]
+            cands = [(x, y) for y in ys for x in xs] + cands
         best, best_s = None, None
         for k, (x0, y0) in enumerate(cands):
             x1, y1 = x0 + w, y0 + h
@@ -860,7 +933,7 @@ class BreakoutVideo:
             ov = self.occ[int(max(0, y0)) // 2:int(y1) // 2 + 1,
                           int(max(0, x0)) // 2:int(x1) // 2 + 1].sum()
             dist = math.hypot((x0 + x1) / 2 - cx, (y0 + y1) / 2 - cy)
-            s = ov * 70 + dist * 0.30 + (0 if (pref is None or k == pref) else 6)
+            s = ov * 110 + dist * 0.30 + (0 if (pref is None or k == pref) else 6)
             if best_s is None or s < best_s:
                 best, best_s = (x0, y0, x1, y1), s
         if best is None:
@@ -876,13 +949,112 @@ class BreakoutVideo:
             if age <= 0:
                 continue
             w, h = self.card_size(e["title"], e["sub"])
-            bounds = ((self.CL - 6, self.P1_T - 8, 1126, self.P1_B - 6)
+            bounds = ((self.CL - 6, self.P1_T - 8, self.CR - 4, self.P1_B - 6)
                       if e["panel"] == "p"
-                      else (self.CL - 6, self.P2_T - 4, 1126, self.P2_B - 2))
-            r = self.place_card(e["x"], e["y"], w, h, bounds, pref=0)
+                      else (self.CL - 6, self.P2_T - 4, self.CR - 4, self.P2_B - 2))
+            r = self.place_card(e["x"], e["y"], w, h, bounds,
+                                pref=None if self.sig_items else 0)
             p = ease_out(age / 0.26)
             self.callout(r, e["x"], e["y"], e["title"], e["sub"], p, dy=-10 * (1 - p))
             placed.append(r)
+
+    def draw_signal_panel(self, t):
+        """오른쪽 신호 목록 패널. 8건이 날짜 순서로 하나씩 켜진다."""
+        if not self.sig_items:
+            return
+        a = ease_out((t - 2.15) / 0.45)
+        if a <= 0:
+            return
+        n = len(self.sig_items)
+        x0, x1 = 858.0, 1138.0
+        y0, y1 = 150.0, 594.0
+        px = self.px
+
+        sh = Image.new("RGBA", (int((x1 - x0) * SS) + 60, int((y1 - y0) * SS) + 60), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(sh)
+        sd.rounded_rectangle([30, 33, 30 + (x1 - x0) * SS, 33 + (y1 - y0) * SS],
+                             radius=10 * SS, fill=(42, 85, 74, int(38 * a)))
+        sh = sh.filter(ImageFilter.GaussianBlur(6 * SS))
+        self.bg.paste(sh, (int(px(x0) - 30), int(px(y0) - 30)), sh)
+
+        d = ImageDraw.Draw(self.bg, "RGBA")
+        self.rrect(d, (x0, y0, x1, y1), 10, fill=(255, 255, 255, int(252 * a)))
+        d.rounded_rectangle([px(x0), px(y0), px(x1), px(y1)], radius=px(10),
+                            outline=rgba((222, 237, 229), 255 * a), width=max(1, int(1.2 * SS)))
+
+        self.text((x0 + 16, y0 + 12), "지난주 매수 신호", 14.5, rgba(DEEP, 255 * a), True, ls=-0.1)
+        self.text((x1 - 16, y0 + 7), f"{n}건", 22, rgba(ACCENT, 255 * a), True, anchor="ra", ls=-0.5)
+        self.text((x0 + 16, y0 + 33), "12/07 ~ 12/11 · KIS 스캔", 10.8, rgba(SOFT, 250 * a), False)
+        d.line([(px(x0 + 14), px(y0 + 52)), (px(x1 - 14), px(y0 + 52))],
+               fill=rgba(GRID, 240 * a), width=max(1, int(1 * SS)))
+
+        top = y0 + 58
+        step = min(47.5, (y1 - top - 6) / n)
+        for i, it in enumerate(self.sig_items):
+            ry = top + i * step
+            age = t - self.sig_time(i)
+            on = age >= 0
+            if on:
+                p = ease_out(age / 0.30)
+                self.rrect(d, (x0 + 8, ry + 2, x1 - 8, ry + step - 7), 6,
+                           fill=rgba(MINT, int(17 * p * a)))
+                d.rectangle([px(x0 + 8), px(ry + 9), px(x0 + 11), px(ry + step - 14)],
+                            fill=rgba(ACCENT, int(235 * p * a)))
+            cx = x0 + 27
+            cy = ry + (step - 5) / 2
+            if on:
+                rt = clamp01(age / 0.9)
+                if rt < 1:
+                    r = 8.4 + 9 * ease_out(rt)
+                    d.ellipse([px(cx - r), px(cy - r), px(cx + r), px(cy + r)],
+                              outline=rgba(ACCENT, 190 * (1 - rt) ** 1.5 * a),
+                              width=max(1, int(1.6 * SS)))
+                col, tc = rgba(ACCENT, 255 * a), rgba((255, 255, 255), 255 * a)
+            else:
+                col, tc = rgba((226, 235, 230), 255 * a), rgba(SOFT, 255 * a)
+            r = 8.4
+            d.ellipse([px(cx - r), px(cy - r), px(cx + r), px(cy + r)], fill=col)
+            self.text((cx, cy + 0.4), str(i + 1), 9.4, tc, True, anchor="mm")
+            self.text((x0 + 42, ry + (step - 5) / 2 - 8), fmt_date(it["d"]), 10.8,
+                      rgba(MUTED, 245 * a), False)
+            self.text((x0 + 84, ry + (step - 5) / 2 - 8.5), it["name"], 13.2,
+                      rgba(TEXT if on else MUTED, 252 * a), not on)
+
+    def draw_signal_chips(self, t, img):
+        """차트 위 ①~⑧ 번호 마커. 같은 날 신호는 세로로 쌓아 겹치지 않는다."""
+        if not self.sig_items:
+            return
+        d = ImageDraw.Draw(img, "RGBA")
+        px = self.px
+        for dt, (cx, cy) in self.chip_anchor.items():
+            ys = [self.chip_pos[i][1] for i, it in enumerate(self.sig_items)
+                  if it["d"] == dt and self.chip_pos[i] and t >= self.sig_time(i)]
+            if not ys:
+                continue
+            d.line([(px(cx), px(min(ys) - 9)), (px(cx), px(cy))],
+                   fill=rgba(ACCENT, 72), width=max(1, int(1.2 * SS)))
+            d.ellipse([px(cx - 2.8), px(cy - 2.8), px(cx + 2.8), px(cy + 2.8)],
+                      fill=rgba(ACCENT, 165))
+        for i, it in enumerate(self.sig_items):
+            pos = self.chip_pos[i]
+            if not pos:
+                continue
+            age = t - self.sig_time(i)
+            if age < 0:
+                continue
+            x, y = pos
+            rt = clamp01(age / 0.85)
+            if rt < 1:
+                r = 10.4 + 21 * ease_out(rt)
+                d.ellipse([px(x - r), px(y - r), px(x + r), px(y + r)],
+                          outline=rgba(ACCENT, 205 * (1 - rt) ** 1.6),
+                          width=max(1, int(2.1 * SS)))
+            s = ease_back(age / 0.26, 2.2)
+            r = 10.2 * max(0.18, s)
+            d.ellipse([px(x - r), px(y - r), px(x + r), px(y + r)],
+                      fill=(255, 255, 255, 255), outline=rgba(ACCENT, 255),
+                      width=max(1, int(2.0 * SS)))
+            self.text((x, y + 0.6), str(i + 1), 10.0, rgba(ACCENT, 255), True, anchor="mm")
 
     def draw_footer(self, t):
         a = ease_out((t - 0.55) / 0.5)
@@ -916,6 +1088,8 @@ class BreakoutVideo:
         self.draw_bottom(t, self.bg)
         self.draw_markers(t, self.bg)
         self.draw_callouts(t)
+        self.draw_signal_panel(t)
+        self.draw_signal_chips(t, self.bg)
         self.draw_header(t)
         self.draw_header_right(t)
         self.draw_footer(t)
@@ -933,10 +1107,10 @@ class BreakoutVideo:
                "-r", str(FPS), str(out_path)]
         proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
         try:
-            for fi in range(NF):
+            for fi in range(self.NF):
                 proc.stdin.write(self.render(fi).tobytes())
                 if fi % 60 == 0:
-                    print(f"  frame {fi}/{NF}", flush=True)
+                    print(f"  frame {fi}/{self.NF}", flush=True)
             proc.stdin.close()
         finally:
             if proc.stdin and not proc.stdin.closed:
@@ -948,7 +1122,7 @@ class BreakoutVideo:
 
     def render_stills(self, out_dir: Path, times=None):
         out_dir.mkdir(parents=True, exist_ok=True)
-        times = times or [1.2, 2.75, 3.2, 6.0, DUR - 0.2]
+        times = times or [1.2, 2.75, 3.2, 6.0, self.DUR - 0.2]
         paths = []
         for t in times:
             p = out_dir / f"still_{t:04.1f}.png"
@@ -959,8 +1133,9 @@ class BreakoutVideo:
 
     def summary(self):
         ev = ", ".join(f"{e['kind']}@{e['date']}" for e in self.events) or "없음"
+        sig = f" signals={len(self.sig_items)}" if self.sig_items else ""
         return (f"{self.code} {self.name} end={self.end} bars={self.n} "
-                f"window={self.dates[0]}~{self.dates[-1]} events={ev}")
+                f"window={self.dates[0]}~{self.dates[-1]} dur={self.DUR:.1f}s events={ev}{sig}")
 
 
 def main(argv=None):
@@ -969,6 +1144,8 @@ def main(argv=None):
     ap.add_argument("--name", required=True, help="종목명 (예: 대한유화)")
     ap.add_argument("--end", required=True, help="기준일 YYYY-MM-DD (이날까지의 일봉)")
     ap.add_argument("--signals", default=None, help="스캔 시그널 JSON 문자열 또는 파일 경로 (폴백/보조)")
+    ap.add_argument("--signal-list", default=None,
+                    help="여러 건 신호 목록 JSON 파일: [{\"date\":\"2026-12-09\",\"name\":\"20일선 돌파\"}, ...]")
     ap.add_argument("--out", default=None, help="출력 mp4 경로")
     ap.add_argument("--data", default=None, help="네이버 조회 대신 사용할 일봉 JSON 파일")
     ap.add_argument("--stills", action="store_true", help="mp4 대신 확인용 스틸 PNG 생성")
@@ -985,9 +1162,14 @@ def main(argv=None):
     else:
         rows = fetch_daily(args.code, norm_date(args.end), Path(args.cache_dir))
 
+    items = None
+    if args.signal_list:
+        items = json.loads(Path(args.signal_list).read_text(encoding="utf-8"))
+        items = [it for it in items if (it.get("date") or "").replace("-", "") <= norm_date(args.end)]
+
     video = BreakoutVideo(
         args.code, args.name, args.end, signals=args.signals, rows=rows,
-        font_bold=args.font, font_reg=args.font_reg,
+        font_bold=args.font, font_reg=args.font_reg, signal_items=items,
     )
     print(video.summary())
 
