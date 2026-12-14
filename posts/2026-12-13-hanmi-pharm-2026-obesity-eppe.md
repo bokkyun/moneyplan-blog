@@ -26,7 +26,7 @@ draft: false
 시그널은 관심이 몰렸다는 사실만 알려 줍니다. 그래서 이번에도 재무제표부터 확인했습니다.
 
 <video autoplay loop muted playsinline width="100%" style="border-radius:14px;margin:1rem 0;border:1px solid #dde8e3;" preload="metadata">
-  <source src="/static/img/posts/2026-12-13-hanmi-pharm-2026-obesity-eppe-signal.mp4?v=3" type="video/mp4" />
+  <source src="/static/img/posts/2026-12-13-hanmi-pharm-2026-obesity-eppe-signal.mp4?v=4" type="video/mp4" />
 </video>
 
 ## 한미약품을 고른 이유 — 신호 8건과 검색 수요 13만 회

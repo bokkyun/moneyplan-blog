@@ -25,7 +25,7 @@ draft: false
 시그널은 관심이 몰렸다는 사실을 알려 줄 뿐, 그 다음을 보장하지는 않습니다. 그래서 순서를 바꿔 재무제표부터 확인했습니다.
 
 <video autoplay loop muted playsinline width="100%" style="border-radius:14px;margin:1rem 0;border:1px solid #dde8e3;" preload="metadata">
-  <source src="/static/img/posts/2026-12-11-ifamily-sc-romand-margin-squeeze-signal.mp4?v=5" type="video/mp4" />
+  <source src="/static/img/posts/2026-12-11-ifamily-sc-romand-margin-squeeze-signal.mp4?v=6" type="video/mp4" />
 </video>
 
 ## 롬앤(rom&nd) 운영사 아이패밀리에스씨를 고른 이유

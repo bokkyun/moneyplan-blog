@@ -8,8 +8,10 @@ SMA20을 계산하고 최근 25거래일을 2단 차트(상단 주가+20일선 /
   3겹 펄스 링 + 수치 배지를 강조한다. (패널마다 가장 최근 돌파 1건)
 - 돌파가 없는 종목은 실패하지 않고 2단 차트를 그대로 그리며, --signals 로 넘긴
   실제 스캔 시그널 발생일(최근 시그널)에 마커·배지를 띄우는 폴백으로 동작한다.
-- 스펙: 1200×676, 30fps, H.264(yuv420p + faststart), 약 3.2초 애니메이션 후
-  10초 정지 홀드(총 13.2초), scripts/fonts/NotoSansKR-Bold.ttf.
+- 마무리 클로즈업: 애니메이션이 끝나면 전체 화면을 3초 정지 홀드한 뒤, 0.6초 동안
+  부드럽게 줌인해 마지막 6초를 클로즈업(신호 패널 + 돌파 배지)으로 보여 준다.
+  확대는 SS=2(2400×1352)로 그린 원본을 크롭해 1200×676으로 줄이므로 글씨가 흐려지지 않는다.
+- 스펙: 1200×676, 30fps, H.264(yuv420p + faststart), scripts/fonts/NotoSansKR-Bold.ttf.
 
 사용 예:
   python3 scripts/gen_breakout_video.py --code 006650 --name 대한유화 --end 2026-12-08 \
@@ -44,14 +46,17 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 W, H = 1200, 676
 SS = 2                      # 슈퍼샘플링 배율
 FPS = 30
-DUR = 13.2                  # 3.2초 애니메이션 + 10초 정지 홀드
-NF = int(round(DUR * FPS))  # 396 frames
-
 # 신호 목록 모드(--signal-list) 타이밍
 SIG_T0 = 3.20               # 첫 신호 점등 시각
 SIG_STEP = 0.40             # 신호 사이 간격
 SIG_TAIL = 0.90             # 마지막 점등 뒤 여운
-HOLD = 10.0                 # 애니메이션 종료 뒤 정지 홀드
+
+# 마무리 클로즈업 타이밍
+HOLD_FULL = 3.0             # 전체 화면 정지 홀드 (애니메이션 직후)
+ZOOM_DUR = 0.6              # 줌인 전환 길이
+CLOSE_HOLD = 6.0            # 클로즈업 정지 길이 (사용자 요청: 마지막 6초)
+ZOOM_MAX = 2.0              # 최대 확대 배율
+CLOSE_TOP = 148.0           # 클로즈업 상단 기준선(차트 범례 바로 아래)
 
 WIN = 25                    # 최근 25거래일 구간
 HIST = 180                  # 최소 조회 거래일
@@ -336,9 +341,14 @@ class BreakoutVideo:
             # 신호 8건을 먼저 다 그려 두고, 목록 패널과 번호 마커를 순서대로 켠다
             self.T_B, self.T_DRAW1 = 1.95, 2.45
             self._schedule()
-            self.DUR = SIG_T0 + (len(self.sig_items) - 1) * SIG_STEP + SIG_TAIL + HOLD
+            last_light = SIG_T0 + (len(self.sig_items) - 1) * SIG_STEP + SIG_TAIL
         else:
-            self.DUR = DUR
+            last_light = max(self.T_DRAW1, self.reveal_max) + 0.45
+        # 애니메이션 → 3초 전체 홀드 → 0.6초 줌인 → 마지막 6초 클로즈업
+        self.ANIM_END = last_light
+        self.ZOOM_AT = self.ANIM_END + HOLD_FULL
+        self.ZOOM_END = self.ZOOM_AT + ZOOM_DUR
+        self.DUR = self.ZOOM_END + CLOSE_HOLD
         self.NF = int(round(self.DUR * FPS))
         self._build_chip_layout()
 
@@ -349,6 +359,9 @@ class BreakoutVideo:
         self.bg = self.bg_base.copy()
         self.txt_layer = Image.new("RGBA", self.bg.size, (0, 0, 0, 0))
         self.txt_draw = ImageDraw.Draw(self.txt_layer, "RGBA")
+        self.closeup = None
+        self.closeup_zoom = 1.0
+        self._compute_closeup()
 
         # x축 눈금: 2거래일 간격 + 이벤트일 + 마지막일 (신호일은 패널·마커가 알려 주므로 생략)
         ev_idx = {e["idx"] for e in self.events}
@@ -956,20 +969,93 @@ class BreakoutVideo:
             if age <= 0:
                 continue
             w, h = self.card_size(e["title"], e["sub"])
-            bounds = ((self.CL - 6, self.P1_T - 8, self.CR - 4, self.P1_B - 6)
-                      if e["panel"] == "p"
-                      else (self.CL - 6, self.P2_T - 4, self.CR - 4, self.P2_B - 2))
-            if self.sig_items and e["panel"] == "p":
-                # 번호 마커 열(오른쪽)을 침범하지 않도록 카드 오른쪽 한계를 당긴다
-                xs = [p[0] for p in self.chip_pos if p]
-                if xs:
-                    bounds = (bounds[0], bounds[1],
-                              max(bounds[0] + w + 20, min(xs) - 14), bounds[3])
-            r = self.place_card(e["x"], e["y"], w, h, bounds,
+            r = self.place_card(e["x"], e["y"], w, h, self._card_bounds(e, w),
                                 pref=None if self.sig_items else 0)
             p = ease_out(age / 0.26)
             self.callout(r, e["x"], e["y"], e["title"], e["sub"], p, dy=-10 * (1 - p))
             placed.append(r)
+
+    def _card_bounds(self, e, w):
+        bounds = ((self.CL - 6, self.P1_T - 8, self.CR - 4, self.P1_B - 6)
+                  if e["panel"] == "p"
+                  else (self.CL - 6, self.P2_T - 4, self.CR - 4, self.P2_B - 2))
+        if self.sig_items and e["panel"] == "p":
+            # 번호 마커 열(오른쪽)을 침범하지 않도록 카드 오른쪽 한계를 당긴다
+            xs = [p[0] for p in self.chip_pos if p]
+            if xs:
+                bounds = (bounds[0], bounds[1],
+                          max(bounds[0] + w + 20, min(xs) - 14), bounds[3])
+        return bounds
+
+    def _panel_rect(self):
+        if not self.sig_items:
+            return None
+        n = len(self.sig_items)
+        y0 = 150.0
+        y1 = min(594.0, y0 + 66.0 + n * 47.5)
+        return (858.0, y0, 1138.0, y1)
+
+    def _final_cards(self):
+        """마지막 프레임에서 배지 카드가 놓이는 자리(클로즈업 범위 계산용)."""
+        out = []
+        for e in self.events:
+            w, h = self.card_size(e["title"], e["sub"])
+            r = self.place_card(e["x"], e["y"], w, h, self._card_bounds(e, w),
+                                pref=None if self.sig_items else 0)
+            out.append((e, r))
+        return out
+
+    def _compute_closeup(self):
+        """마지막 6초 클로즈업 크롭 범위를 정한다.
+
+        신호 패널과 돌파 배지 카드를 모두 담는 최소 범위를 잡는다(카드가 잘리지 않게).
+        16:9 를 유지해야 하므로 배율은 그 범위의 가로·세로 길이가 결정한다.
+        """
+        cards = self._final_cards()
+        panel = self._panel_rect()
+        price = [r for e, r in cards if e["panel"] == "p"]
+        macd = [r for e, r in cards if e["panel"] == "m"]
+
+        # 패널은 오른쪽·아래만 여백, 배지 카드는 그림자까지 들어오게 14px 여백
+        rects = list(price) + list(macd)
+        if not rects and not panel:
+            self.closeup = None
+            return
+        b = None
+        for r in rects:
+            rr = [r[0] - 14.0, r[1] - 14.0, r[2] + 14.0, r[3] + 14.0]
+            b = rr if b is None else [min(b[0], rr[0]), min(b[1], rr[1]),
+                                      max(b[2], rr[2]), max(b[3], rr[3])]
+        if panel:
+            pn = [panel[0], panel[1], panel[2] + 16.0, panel[3] + 8.0]
+            b = pn if b is None else [min(b[0], pn[0]), min(b[1], pn[1]),
+                                      max(b[2], pn[2]), max(b[3], pn[3])]
+        z = min(float(W) / max(1.0, b[2] - b[0]),
+                float(H) / max(1.0, b[3] - b[1]), ZOOM_MAX)
+        z = max(1.0, z)
+
+        cw, ch = float(W) / z, float(H) / z
+        # 상단은 범례 아래(148)에 맞춘다. 범례·날짜 글자가 반쭉 잘리지 않는다.
+        cy = CLOSE_TOP
+        if b[3] > cy + ch:
+            cy = b[3] - ch
+        cy = min(cy, b[1])
+        cy = min(max(cy, 0.0), float(H) - ch)
+        # 아래 경계가 날짜 눈금(두 줄) 글자를 지나가면, 아래를 눈금 밑(642)으로 맞춰
+        # 반쭉 잘린 날짜가 남지 않게 배율을 아주 조금 낮춘다.
+        bottom = cy + ch
+        if 604.0 < bottom < 638.0:
+            ch2 = min(float(H) - cy, 640.0 - cy)
+            z2 = float(H) / ch2
+            cw2 = float(W) / z2
+            if z2 >= 1.0 and cw2 >= (b[2] - b[0]) and cy + ch2 <= float(H):
+                z, ch, cw = z2, ch2, cw2
+        cx = min(max((b[0] + b[2]) / 2 - cw / 2, 0.0), float(W) - cw)
+        self.closeup = (cx, cy, cx + cw, cy + ch)
+        self.closeup_zoom = z
+
+    def zoom_p(self, t):
+        return ease_in_out((t - self.ZOOM_AT) / ZOOM_DUR) if t > self.ZOOM_AT else 0.0
 
     def draw_signal_panel(self, t):
         """오른쪽 신호 목록 패널. 8건이 날짜 순서로 하나씩 켜진다."""
@@ -1109,6 +1195,13 @@ class BreakoutVideo:
         self.draw_footer(t)
 
         out = Image.alpha_composite(self.bg.convert("RGBA"), self.txt_layer).convert("RGB")
+        p = self.zoom_p(t)
+        if p > 0.0 and self.closeup:
+            x0, y0, x1, y1 = self.closeup
+            box = (int(round((x0 * p) * SS)), int(round((y0 * p) * SS)),
+                   int(round((W + (x1 - W) * p) * SS)),
+                   int(round((H + (y1 - H) * p) * SS)))
+            out = out.crop(box)
         return out.resize((W, H), Image.LANCZOS)
 
     # ── 출력 ──
@@ -1136,7 +1229,8 @@ class BreakoutVideo:
 
     def render_stills(self, out_dir: Path, times=None):
         out_dir.mkdir(parents=True, exist_ok=True)
-        times = times or [1.2, 2.75, 3.2, 6.0, self.DUR - 0.2]
+        times = times or [1.2, self.ANIM_END - 0.2, self.ZOOM_AT + 0.30,
+                          self.ZOOM_END + 0.30, self.DUR - 0.15]
         paths = []
         for t in times:
             p = out_dir / f"still_{t:04.1f}.png"
@@ -1148,8 +1242,12 @@ class BreakoutVideo:
     def summary(self):
         ev = ", ".join(f"{e['kind']}@{e['date']}" for e in self.events) or "없음"
         sig = f" signals={len(self.sig_items)}" if self.sig_items else ""
+        zc = (f" closeup={self.closeup_zoom:.2f}x "
+              f"({self.closeup[0]:.0f},{self.closeup[1]:.0f})~({self.closeup[2]:.0f},{self.closeup[3]:.0f})"
+              if self.closeup else " closeup=none")
         return (f"{self.code} {self.name} end={self.end} bars={self.n} "
-                f"window={self.dates[0]}~{self.dates[-1]} dur={self.DUR:.1f}s events={ev}{sig}")
+                f"window={self.dates[0]}~{self.dates[-1]} dur={self.DUR:.1f}s "
+                f"zoom@{self.ZOOM_AT:.1f}s events={ev}{sig}{zc}")
 
 
 def main(argv=None):
