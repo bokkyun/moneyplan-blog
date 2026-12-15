@@ -395,6 +395,8 @@ class BreakoutVideo:
                 continue
             idx = self.dates.index(dt)
             cx = self.X(idx) + (g - (ncol - 1) / 2.0) * spacing
+            # 날짜 열이 많으면 가운데 정렬 오프셋이 커져 마커가 오른쪽 신호 패널을 침범한다
+            cx = min(max(cx, self.CL + 8.0), self.CR - 8.0)
             self.chip_anchor[dt] = (cx, self.YP(self.closes[idx]))
         for dt in dts:
             if dt not in self.chip_anchor:
