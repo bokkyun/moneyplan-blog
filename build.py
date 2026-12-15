@@ -699,7 +699,8 @@ class Site:
     def page(self, template: str, ctx: dict, *, title: str, description: str,
              path: str, active: str = "", og_type: str = "website",
              extra_head: str = "", jsonld: str = "",
-             og_image: str | None = None) -> str:
+             og_image: str | None = None,
+             robots: str = "index,follow,max-image-preview:large,max-snippet:-1") -> str:
         ctx = dict(ctx)
         analytics = self.analytics_snippet()
         if analytics:
@@ -712,6 +713,7 @@ class Site:
             "title": esc(title),
             "meta_description": esc(description),
             "canonical": esc(self.base_url + path),
+            "robots": esc(robots),
             "og_type": og_type,
             "og_title": esc(title),
             "og_description": esc(description),
@@ -954,6 +956,7 @@ def build(site: Site):
         title="페이지를 찾을 수 없습니다 | %s" % site.site["name"],
         description="요청하신 페이지가 없습니다.",
         path="/404.html",
+        robots="noindex,follow",
     ))
 
     # ---- RSS ------------------------------------------------------------
@@ -1000,6 +1003,19 @@ def build(site: Site):
         "\n"
         "/rss.xml\n"
         "  Content-Type: application/rss+xml; charset=utf-8\n"
+    ))
+
+    # ---- Cloudflare Pages 리디렉션 --------------------------------------
+    # 2026-12 이전 워드프레스 시절 주소를 지금 살아 있는 페이지로 보낸다.
+    # 개별 옛 글 주소(슬러그에 한글)는 같은 주제의 글이 없어 그대로 404로 둔다.
+    write(out_dir / "_redirects", (
+        "# 옛 워드프레스 목록·피드 주소 → 현재 페이지\n"
+        "/category/*  /posts/  301\n"
+        "/page/*  /posts/  301\n"
+        "/feed/  /rss.xml  301\n"
+        "/feed/*  /rss.xml  301\n"
+        "/tag/*  /posts/  301\n"
+        "/author/*  /about/  301\n"
     ))
 
     print("built %d posts, %d pages → %s" % (len(posts), len(site.pages),

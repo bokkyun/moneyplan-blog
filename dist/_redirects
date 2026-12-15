@@ -1,0 +1,7 @@
+# 옛 워드프레스 목록·피드 주소 → 현재 페이지
+/category/*  /posts/  301
+/page/*  /posts/  301
+/feed/  /rss.xml  301
+/feed/*  /rss.xml  301
+/tag/*  /posts/  301
+/author/*  /about/  301
