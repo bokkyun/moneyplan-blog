@@ -45,11 +45,10 @@
 // 글 검색 (제목·태그·요약 인덱스)
 (function () {
   "use strict";
-  var toggle = document.querySelector(".search-toggle");
   var panel = document.getElementById("search-panel");
   var input = document.getElementById("search-input");
   var box = document.getElementById("search-results");
-  if (!toggle || !panel || !input || !box) return;
+  if (!panel || !input || !box) return;
   var index = null, loading = false;
   function norm(s) { return String(s || "").toLowerCase().replace(/[\s\-_/·,.]/g, ""); }
   function esc(s) {
@@ -85,18 +84,12 @@
         "</span></a>";
     }).join("");
   }
-  toggle.addEventListener("click", function () {
-    var open = panel.hidden;
-    panel.hidden = !open;
-    toggle.setAttribute("aria-expanded", open ? "true" : "false");
-    if (open) { load(); input.focus(); }
-  });
-  input.addEventListener("input", render);
+  input.addEventListener("focus", load);
+  input.addEventListener("input", function () { load(); render(); });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && !panel.hidden) {
-      panel.hidden = true;
-      toggle.setAttribute("aria-expanded", "false");
-      toggle.focus();
+    if (e.key === "Escape" && document.activeElement === input) {
+      input.value = "";
+      box.innerHTML = "";
     }
   });
 })();
