@@ -265,8 +265,7 @@ class BreakoutVideo:
                  signal_items=None, sig_title=None, sig_sub=None):
         self.code = code
         self.name = name
-        self.sig_title = sig_title or "지난주 매수 신호"
-        self.sig_sub = sig_sub or "12/07 ~ 12/11 · KIS 스캔"
+        self.sig_title = sig_title or "최근 매수 신호"
         self.end = norm_date(end)
         self.font_bold = str(font_bold)
         self.font_reg = str(font_reg)
@@ -276,6 +275,15 @@ class BreakoutVideo:
             d = norm_date(it.get("date") or it.get("d") or "")
             nm = (it.get("name") or it.get("label") or "").strip()
             self.sig_items.append({"d": d, "name": nm})
+        # 신호 목록 부제는 넘겨받은 신호의 실제 기간으로 만든다(고정 문구가 남지 않게).
+        if sig_sub:
+            self.sig_sub = sig_sub
+        elif self.sig_items:
+            first, last = self.sig_items[0]["d"], self.sig_items[-1]["d"]
+            self.sig_sub = f"{int(first[4:6])}/{int(first[6:])} ~ {int(last[4:6])}/{int(last[6:])} · KIS 스캔"
+        else:
+            self.sig_sub = ""
+
 
         self.rows = rows or fetch_daily(code, self.end)
         self.rows = [r for r in self.rows if r["date"] <= self.end]
