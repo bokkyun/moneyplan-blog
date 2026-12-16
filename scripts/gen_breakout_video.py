@@ -9,8 +9,10 @@ SMA20을 계산하고 최근 25거래일을 2단 차트(상단 주가+20일선 /
 - 돌파가 없는 종목은 실패하지 않고 2단 차트를 그대로 그리며, --signals 로 넘긴
   실제 스캔 시그널 발생일(최근 시그널)에 마커·배지를 띄우는 폴백으로 동작한다.
 - 마무리 클로즈업: 애니메이션이 끝나면 전체 화면을 3초 정지 홀드한 뒤, 0.6초 동안
-  부드럽게 줌인해 마지막 6초를 클로즈업(신호 패널 + 돌파 배지)으로 보여 준다.
-  확대는 SS=2(2400×1352)로 그린 원본을 크롭해 1200×676으로 줄이므로 글씨가 흐려지지 않는다.
+  차트 위에 어두운 민트 틴트를 깔고 화면 정중앙에 큼직한 고해상도 클로즈업 카드를
+  띄워 마지막 6초를 보여 준다(SS=2로 직접 렌더링해 글씨가 선명하다).
+  카드에는 신호 목록 모드면 종목명·최근 매수 신호 N건·기간과 ①~⑭ 신호를 큰 글씨로,
+  일반 모드면 돌파 이벤트(20일선 상향 돌파·MACD 골든크로스) 카드를 모아 보여 준다.
 - 스펙: 1200×676, 30fps, H.264(yuv420p + faststart), scripts/fonts/NotoSansKR-Bold.ttf.
 
 사용 예:
@@ -26,7 +28,8 @@ SMA20을 계산하고 최근 25거래일을 2단 차트(상단 주가+20일선 /
 --signal-list 는 여러 건(예: 한 주 8건)의 스캔 신호를 날짜 순서대로 하나씩
 점등하는 모드다. 차트 폭을 줄이고 오른쪽에 신호 목록 패널을 두며, 각 신호는
 차트 위 ①~⑧ 번호 마커로 켜지고 같은 날 신호는 세로로 쌓아 겹치지 않게 한다.
-애니메이션(마지막 점등 + 0.9초) 뒤 10초 정지 홀드가 붙는다.
+애니메이션(마지막 점등 + 0.9초) 뒤 3초 전체 홀드 → 0.6초 전환 → 마지막 6초는
+화면 중앙 클로즈업 카드로 신호 목록을 크게 보여 준다.
   [{"date": "2026-12-09", "name": "20일선 돌파"}, ...]
 """
 from __future__ import annotations
@@ -55,8 +58,12 @@ SIG_TAIL = 0.90             # 마지막 점등 뒤 여운
 HOLD_FULL = 3.0             # 전체 화면 정지 홀드 (애니메이션 직후)
 ZOOM_DUR = 0.6              # 줌인 전환 길이
 CLOSE_HOLD = 6.0            # 클로즈업 정지 길이 (사용자 요청: 마지막 6초)
-ZOOM_MAX = 2.0              # 최대 확대 배율
-CLOSE_TOP = 148.0           # 클로즈업 상단 기준선(차트 범례 바로 아래)
+# 클로즈업 카드
+CARD_W = 980.0              # 카드 가로 (논리 px)
+CARD_MAX_H = 560.0          # 카드 세로 최대
+CARD_PAD = 44.0             # 그림자용 여백
+TINT_RGB = (18, 36, 29)     # 배경 차트를 은은하게 가리는 딥그린 틴트
+TINT_MAX = 175.0            # 틴트 최대 알파
 
 WIN = 25                    # 최근 25거래일 구간
 HIST = 180                  # 최소 조회 거래일
@@ -367,9 +374,15 @@ class BreakoutVideo:
         self.bg = self.bg_base.copy()
         self.txt_layer = Image.new("RGBA", self.bg.size, (0, 0, 0, 0))
         self.txt_draw = ImageDraw.Draw(self.txt_layer, "RGBA")
-        self.closeup = None
-        self.closeup_zoom = 1.0
-        self._compute_closeup()
+        # 마지막 6초 클로즈업 카드(고해상도 SS 배율로 미리 렌더링)
+        self.card = None
+        self.card_w = 0.0
+        self.card_h = 0.0
+        self.card_face = (0.0, 0.0)
+        self._closeup_base = None
+        self._closeup_final = None
+        self._hold_frame = None
+        self._build_closeup_card()
 
         # x축 눈금: 2거래일 간격 + 이벤트일 + 마지막일 (신호일은 패널·마커가 알려 주므로 생략)
         ev_idx = {e["idx"] for e in self.events}
@@ -997,75 +1010,230 @@ class BreakoutVideo:
                           max(bounds[0] + w + 20, min(xs) - 14), bounds[3])
         return bounds
 
-    def _panel_rect(self):
-        if not self.sig_items:
-            return None
-        n = len(self.sig_items)
-        y0 = 150.0
-        y1 = min(594.0, y0 + 66.0 + n * 47.5)
-        return (858.0, y0, 1138.0, y1)
+    # ── 마지막 6초: 화면 중앙 클로즈업 카드 ──
+    def _closeup_plan(self):
+        """클로즈업 카드에 담을 내용과 배치를 정한다."""
+        if self.sig_items:
+            n_all = len(self.sig_items)
+            cap = 30
+            shown = self.sig_items[-cap:] if n_all > cap else list(self.sig_items)
+            extra = n_all - len(shown)
+            n = len(shown)
+            if n <= 8:
+                cols = 1
+            elif n <= 20:
+                cols = 2
+            else:
+                cols = 3
+            rows = int(math.ceil(n / cols)) if n else 1
+            body_top = 114.0
+            padb = 26.0
+            avail = CARD_MAX_H - body_top - padb
+            row_h = min(48.0, avail / rows)
+            if cols == 1:
+                name_sz = 25.0
+            elif cols == 2:
+                name_sz = min(22.0, max(15.0, row_h * 0.52))
+            else:
+                name_sz = min(19.0, max(14.0, row_h * 0.50))
+            date_sz = max(13.5, min(16.0, row_h * 0.34))
+            badge_r = max(11.5, min(15.5, row_h * 0.33))
+            card_h = body_top + rows * row_h + padb
+            return {"mode": "signals", "items": shown, "n": n, "extra": extra,
+                    "cols": cols, "rows": rows, "row_h": row_h, "name_sz": name_sz,
+                    "date_sz": date_sz, "badge_r": badge_r,
+                    "body_top": body_top, "card_h": card_h}
+        if self.events:
+            evs = [{"title": e["title"], "sub": e["sub"], "kind": e["kind"]}
+                   for e in self.events]
+            n = len(evs)
+            body_top = 114.0
+            padb = 26.0
+            avail = CARD_MAX_H - body_top - padb
+            row_h = min(84.0, avail / n)
+            card_h = body_top + n * row_h + padb
+            return {"mode": "events", "items": evs, "n": n, "row_h": row_h,
+                    "body_top": body_top, "card_h": card_h}
+        return None
 
-    def _final_cards(self):
-        """마지막 프레임에서 배지 카드가 놓이는 자리(클로즈업 범위 계산용)."""
-        out = []
-        for e in self.events:
-            w, h = self.card_size(e["title"], e["sub"])
-            r = self.place_card(e["x"], e["y"], w, h, self._card_bounds(e, w),
-                                pref=None if self.sig_items else 0)
-            out.append((e, r))
-        return out
-
-    def _compute_closeup(self):
-        """마지막 6초 클로즈업 크롭 범위를 정한다.
-
-        신호 패널과 돌파 배지 카드를 모두 담는 최소 범위를 잡는다(카드가 잘리지 않게).
-        16:9 를 유지해야 하므로 배율은 그 범위의 가로·세로 길이가 결정한다.
-        """
-        cards = self._final_cards()
-        panel = self._panel_rect()
-        price = [r for e, r in cards if e["panel"] == "p"]
-        macd = [r for e, r in cards if e["panel"] == "m"]
-
-        # 패널은 오른쪽·아래만 여백, 배지 카드는 그림자까지 들어오게 14px 여백
-        rects = list(price) + list(macd)
-        if not rects and not panel:
-            self.closeup = None
+    def _build_closeup_card(self):
+        """클로즈업 카드를 SS 배율로 직접 렌더링해 둔다(글씨가 선명하게)."""
+        plan = self._closeup_plan()
+        if plan is None:
             return
-        b = None
-        for r in rects:
-            rr = [r[0] - 14.0, r[1] - 14.0, r[2] + 14.0, r[3] + 14.0]
-            b = rr if b is None else [min(b[0], rr[0]), min(b[1], rr[1]),
-                                      max(b[2], rr[2]), max(b[3], rr[3])]
-        if panel:
-            pn = [panel[0], panel[1], panel[2] + 16.0, panel[3] + 8.0]
-            b = pn if b is None else [min(b[0], pn[0]), min(b[1], pn[1]),
-                                      max(b[2], pn[2]), max(b[3], pn[3])]
-        z = min(float(W) / max(1.0, b[2] - b[0]),
-                float(H) / max(1.0, b[3] - b[1]), ZOOM_MAX)
-        z = max(1.0, z)
+        cw = CARD_W
+        ch = float(math.ceil(plan["card_h"]))
+        pad = CARD_PAD
+        fw, fh = cw + pad * 2, ch + pad * 2
+        img = Image.new("RGBA", (int(fw * SS), int(fh * SS)), (0, 0, 0, 0))
 
-        cw, ch = float(W) / z, float(H) / z
-        # 상단은 범례 아래(148)에 맞춘다. 범례·날짜 글자가 반쭉 잘리지 않는다.
-        cy = CLOSE_TOP
-        if b[3] > cy + ch:
-            cy = b[3] - ch
-        cy = min(cy, b[1])
-        cy = min(max(cy, 0.0), float(H) - ch)
-        # 아래 경계가 날짜 눈금(두 줄) 글자를 지나가면, 아래를 눈금 밑(642)으로 맞춰
-        # 반쭉 잘린 날짜가 남지 않게 배율을 아주 조금 낮춘다.
-        bottom = cy + ch
-        if 604.0 < bottom < 638.0:
-            ch2 = min(float(H) - cy, 640.0 - cy)
-            z2 = float(H) / ch2
-            cw2 = float(W) / z2
-            if z2 >= 1.0 and cw2 >= (b[2] - b[0]) and cy + ch2 <= float(H):
-                z, ch, cw = z2, ch2, cw2
-        cx = min(max((b[0] + b[2]) / 2 - cw / 2, 0.0), float(W) - cw)
-        self.closeup = (cx, cy, cx + cw, cy + ch)
-        self.closeup_zoom = z
+        # 은은한 그림자
+        sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        sd = ImageDraw.Draw(sh)
+        sd.rounded_rectangle([pad * SS, (pad + 12) * SS, (pad + cw) * SS, (pad + ch + 12) * SS],
+                             radius=26 * SS, fill=(4, 18, 13, 130))
+        sh = sh.filter(ImageFilter.GaussianBlur(14 * SS))
+        img.alpha_composite(sh)
 
-    def zoom_p(self, t):
-        return ease_in_out((t - self.ZOOM_AT) / ZOOM_DUR) if t > self.ZOOM_AT else 0.0
+        d = ImageDraw.Draw(img, "RGBA")
+        P = pad
+        d.rounded_rectangle([P * SS, P * SS, (P + cw) * SS, (P + ch) * SS],
+                            radius=24 * SS, fill=(253, 255, 254, 255),
+                            outline=rgba(DEEP, 95), width=max(1, int(1.6 * SS)))
+
+        def tx(x, y, s, size, color, bold=True, anchor="la", ls=0.0):
+            f = self.F(size, bold)
+            if ls == 0:
+                d.text(((P + x) * SS, (P + y) * SS), s, font=f, fill=color, anchor=anchor)
+                return 0.0
+            widths = [d.textlength(c, font=f) / SS for c in s]
+            total = sum(widths) + ls * max(0, len(s) - 1)
+            xx = x
+            if anchor[0] == "m":
+                xx -= total / 2
+            elif anchor[0] == "r":
+                xx -= total
+            for c, w in zip(s, widths):
+                d.text(((P + xx) * SS, (P + y) * SS), c, font=f, fill=color,
+                       anchor="l" + anchor[1])
+                xx += w + ls
+            return total
+
+        def twid(s, size, bold=True, ls=0.0):
+            f = self.F(size, bold)
+            if ls == 0:
+                return d.textlength(s, font=f) / SS
+            return sum(d.textlength(c, font=f) / SS for c in s) + ls * max(0, len(s) - 1)
+
+        PADX = 40.0
+        xr = cw - PADX
+
+        # 헤더 1줄: 브랜드 라벨(왼쪽) + 기간·KIS 스캔(오른쪽)
+        tx(PADX, 22, "머니플랜 시그널", 14.5, rgba(MINT_D, 255), True, ls=0.8)
+        if plan["mode"] == "signals":
+            sub = self.sig_sub
+            if plan["extra"] > 0:
+                sub += f" · 최신 {plan['n']}건 외 {plan['extra']}건"
+            head_word = self.sig_title
+            head_num = f"{len(self.sig_items)}건"
+        else:
+            sub = f"일봉 {WIN}거래일 · {fmt_date(self.dates[0])} ~ {fmt_date(self.dates[-1])}"
+            has_cross = any(it["kind"] in ("ma", "macd") for it in plan["items"])
+            head_word = "돌파 신호" if has_cross else "스캔 신호"
+            head_num = f"{plan['n']}건"
+        tx(xr - twid(sub, 14.5, False), 24, sub, 14.5, rgba(MUTED, 235), False)
+
+        # 헤더 2줄: 종목명 (코드) + 최근 매수 신호 N건
+        tx(PADX, 42, self.name, 37.0, rgba(DEEP, 255), True, ls=-0.4)
+        w_name = twid(self.name, 37.0, True, -0.4)
+        tx(PADX + w_name + 10, 57, f"({self.code})", 20.0, rgba(MUTED, 240), True)
+        w_num = twid(head_num, 24.0, True, -0.3)
+        tx(xr - w_num, 48, head_num, 24.0, rgba(ACCENT, 255), True, ls=-0.3)
+        w_word = twid(head_word, 17.0, True)
+        tx(xr - w_num - 8 - w_word, 53, head_word, 17.0, rgba(MUTED, 245), True)
+
+        # 구분선
+        body_top = plan["body_top"]
+        d.line([((P + PADX) * SS, (P + 102) * SS), ((P + cw - PADX) * SS, (P + 102) * SS)],
+               fill=rgba(GRID, 235), width=max(1, int(1.1 * SS)))
+
+        if plan["mode"] == "signals":
+            items = plan["items"]
+            cols, rows = plan["cols"], plan["rows"]
+            row_h = plan["row_h"]
+            name_sz, date_sz, badge_r = plan["name_sz"], plan["date_sz"], plan["badge_r"]
+            inner_w = cw - 2 * PADX
+            gap = 30.0 if cols == 2 else (18.0 if cols == 3 else 0.0)
+            col_w = (inner_w - gap * (cols - 1)) / cols
+            per_col = int(math.ceil(len(items) / cols)) if items else 1
+            date_w = twid("12/16", date_sz, False)
+            for idx, it in enumerate(items):
+                c = idx // per_col
+                r_i = idx % per_col
+                col_items = items[c * per_col:(c + 1) * per_col]
+                x_col = PADX + c * (col_w + gap)
+                ry = body_top + r_i * row_h
+                cy = ry + row_h / 2.0
+                cx = x_col + badge_r
+                d.ellipse([(P + cx - badge_r) * SS, (P + cy - badge_r) * SS,
+                           (P + cx + badge_r) * SS, (P + cy + badge_r) * SS],
+                          fill=rgba(ACCENT, 255))
+                num = str(idx + 1)
+                nsz = badge_r * (1.05 if len(num) == 1 else 0.88)
+                tx(cx, cy + 0.4, num, nsz, (255, 255, 255, 255), True, anchor="mm")
+                date_x = x_col + badge_r * 2 + 9
+                tx(date_x, cy + 0.6, fmt_date(it["d"]), date_sz,
+                   rgba(MUTED, 255), False, anchor="lm")
+                name_x = date_x + date_w + 9
+                avail_w = x_col + col_w - name_x
+                nsz2 = name_sz
+                w_txt = twid(it["name"], name_sz, True, -0.2)
+                if w_txt > avail_w and w_txt > 0:
+                    nsz2 = max(12.0, name_sz * avail_w / w_txt)
+                tx(name_x, cy + 0.4, it["name"], nsz2, rgba(TEXT, 255), True,
+                   anchor="lm", ls=-0.2)
+                if r_i < len(col_items) - 1:
+                    ly = ry + row_h
+                    d.line([((P + x_col) * SS, (P + ly) * SS),
+                            ((P + x_col + col_w) * SS, (P + ly) * SS)],
+                           fill=rgba(GRID, 190), width=max(1, int(1.0 * SS)))
+        else:
+            items = plan["items"]
+            row_h = plan["row_h"]
+            for i, it in enumerate(items):
+                ry = body_top + i * row_h
+                cy = ry + row_h / 2.0
+                r = min(18.0, row_h * 0.24)
+                cx = PADX + r + 2
+                d.ellipse([(P + cx - r) * SS, (P + cy - r) * SS,
+                           (P + cx + r) * SS, (P + cy + r) * SS],
+                          fill=rgba(ACCENT, 255))
+                tx(cx, cy + 0.4, str(i + 1), r * 1.05, (255, 255, 255, 255), True, anchor="mm")
+                x_t = PADX + 2 * r + 20
+                ty = cy - min(24.0, row_h * 0.30)
+                title_sz, sub_sz = 27.0, 16.5
+                if row_h < 70:
+                    title_sz, sub_sz = 23.0, 14.5
+                tx(x_t, ty, it["title"], title_sz, rgba(ACCENT, 255), True, anchor="la", ls=-0.3)
+                maxw = cw - PADX - x_t
+                sw = twid(it["sub"], sub_sz, False)
+                ssz = sub_sz if sw <= maxw or sw <= 0 else max(11.0, sub_sz * maxw / sw)
+                tx(x_t, ty + title_sz * 1.28, it["sub"], ssz, rgba(TEXT, 235), False, anchor="la")
+                if i < len(items) - 1:
+                    ly = ry + row_h
+                    d.line([((P + PADX) * SS, (P + ly) * SS),
+                            ((P + cw - PADX) * SS, (P + ly) * SS)],
+                           fill=rgba(GRID, 190), width=max(1, int(1.0 * SS)))
+
+        self.card = img
+        self.card_w = fw
+        self.card_h = fh
+        self.card_face = (cw, ch)
+
+    def zoom_raw(self, t):
+        """줌 전환 진행률(0→1, 선형)."""
+        if t <= self.ZOOM_AT:
+            return 0.0
+        return clamp01((t - self.ZOOM_AT) / ZOOM_DUR)
+
+    def _compose_closeup(self, base, tint_a, card_a, scale=1.0):
+        """전체 차트 프레임 위에 틴트와 중앙 클로즈업 카드를 합성한다."""
+        img = base.convert("RGBA")
+        if tint_a > 0.0:
+            ov = Image.new("RGBA", (W, H), TINT_RGB + (int(round(tint_a)),))
+            img = Image.alpha_composite(img, ov)
+        if self.card is not None and card_a > 0.0:
+            tw_px = max(1, int(round(self.card_w * scale)))
+            th_px = max(1, int(round(self.card_h * scale)))
+            c = self.card.resize((tw_px, th_px), Image.LANCZOS)
+            if card_a < 0.999:
+                r, g, b, a = c.split()
+                a = a.point(lambda v: int(round(v * card_a)))
+                c = Image.merge("RGBA", (r, g, b, a))
+            x = (W - tw_px) // 2
+            y = (H - th_px) // 2
+            img.alpha_composite(c, (x, y))
+        return img.convert("RGB")
 
     def draw_signal_panel(self, t):
         """오른쪽 신호 목록 패널. 8건이 날짜 순서로 하나씩 켜진다."""
@@ -1108,7 +1276,8 @@ class BreakoutVideo:
                 p = ease_out(age / 0.30)
                 self.rrect(d, (x0 + 8, ry + 2, x1 - 8, ry + step - 7), 6,
                            fill=rgba(MINT, int(17 * p * a)))
-                d.rectangle([px(x0 + 8), px(ry + 9), px(x0 + 11), px(ry + step - 14)],
+                bar_y0, bar_y1 = ry + 9, max(ry + 9, ry + step - 14)
+                d.rectangle([px(x0 + 8), px(bar_y0), px(x0 + 11), px(bar_y1)],
                             fill=rgba(ACCENT, int(235 * p * a)))
             cx = x0 + 27
             cy = ry + (step - 5) / 2
@@ -1184,7 +1353,8 @@ class BreakoutVideo:
                   12.5, rgba(MUTED, 220 * a), False, anchor="ra")
 
     # ── 프레임 ──
-    def render(self, fi):
+    def _render_full(self, fi):
+        """애니메이션·전체 화면(1200×676) 한 프레임."""
         t = fi / FPS
         self.bg = self.bg_base.copy()
         self.txt_layer = Image.new("RGBA", self.bg.size, (0, 0, 0, 0))
@@ -1205,14 +1375,34 @@ class BreakoutVideo:
         self.draw_footer(t)
 
         out = Image.alpha_composite(self.bg.convert("RGBA"), self.txt_layer).convert("RGB")
-        p = self.zoom_p(t)
-        if p > 0.0 and self.closeup:
-            x0, y0, x1, y1 = self.closeup
-            box = (int(round((x0 * p) * SS)), int(round((y0 * p) * SS)),
-                   int(round((W + (x1 - W) * p) * SS)),
-                   int(round((H + (y1 - H) * p) * SS)))
-            out = out.crop(box)
         return out.resize((W, H), Image.LANCZOS)
+
+    def render(self, fi):
+        t = fi / FPS
+        if self.card is None or t < self.ZOOM_AT:
+            # 전체 홀드 구간(모든 펄스가 끝난 뒤)은 같은 화면이라 한 번만 그려 재사용
+            if self.card is not None and t >= self.ANIM_END + 1.3:
+                if self._hold_frame is None:
+                    self._hold_frame = self._render_full(fi)
+                return self._hold_frame
+            return self._render_full(fi)
+
+        # 클로즈업 기준 프레임(전체 홀드 끝 무렵의 완성 차트) 한 번만 그린다
+        if self._closeup_base is None:
+            self._closeup_base = self._render_full(int(round(self.ZOOM_AT * FPS)))
+
+        # 마지막 6초 정지 프레임은 한 번 만들어 재사용한다
+        if t >= self.ZOOM_END - 1e-9:
+            if self._closeup_final is None:
+                self._closeup_final = self._compose_closeup(self._closeup_base,
+                                                            TINT_MAX, 1.0, 1.0)
+            return self._closeup_final
+
+        raw = self.zoom_raw(t)
+        tint_a = TINT_MAX * ease_in_out(raw)
+        scale = 0.85 + 0.15 * ease_out(raw)
+        card_a = ease_out(min(1.0, raw / 0.70))
+        return self._compose_closeup(self._closeup_base, tint_a, card_a, scale)
 
     # ── 출력 ──
     def render_mp4(self, out_path: Path):
@@ -1252,9 +1442,10 @@ class BreakoutVideo:
     def summary(self):
         ev = ", ".join(f"{e['kind']}@{e['date']}" for e in self.events) or "없음"
         sig = f" signals={len(self.sig_items)}" if self.sig_items else ""
-        zc = (f" closeup={self.closeup_zoom:.2f}x "
-              f"({self.closeup[0]:.0f},{self.closeup[1]:.0f})~({self.closeup[2]:.0f},{self.closeup[3]:.0f})"
-              if self.closeup else " closeup=none")
+        if self.card is not None:
+            zc = f" closeup=card {self.card_face[0]:.0f}x{self.card_face[1]:.0f}"
+        else:
+            zc = " closeup=none"
         return (f"{self.code} {self.name} end={self.end} bars={self.n} "
                 f"window={self.dates[0]}~{self.dates[-1]} dur={self.DUR:.1f}s "
                 f"zoom@{self.ZOOM_AT:.1f}s events={ev}{sig}{zc}")
