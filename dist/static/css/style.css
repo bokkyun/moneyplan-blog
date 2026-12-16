@@ -302,6 +302,10 @@ p { margin: 0; }
 }
 .badge-pos { color: var(--ok); }
 .badge-neg { color: var(--bad); }
+/* 한국 주식 관례: 수익 빨강, 손해 파랑 */
+.badge-up { color: #c62828; }
+.badge-down { color: #1565c0; }
+.prose .badge-up, .prose .badge-down { font-size: 1em; font-weight: 800; }
 .badge-warn { color: var(--warn); }
 .badge-info { color: var(--muted); font-weight: 600; }
 .badge-neutral { color: var(--muted); font-weight: 600; }
@@ -478,22 +482,25 @@ p { margin: 0; }
 }
 .md-table {
   width: 100%; border-collapse: collapse;
-  font-size: 14.5px; min-width: 420px;
+  font-size: 15.5px; line-height: 1.6; min-width: 460px;
 }
 .md-table th, .md-table td {
-  padding: 11px 12px; text-align: left;
+  padding: 14px 14px; text-align: left;
   border-bottom: 1px solid var(--border);
   vertical-align: top;
 }
 .md-table thead th {
-  color: var(--muted); font-weight: 700; font-size: 12.5px;
-  letter-spacing: 0.04em; white-space: nowrap;
+  color: var(--text); font-weight: 700; font-size: 13.5px;
+  letter-spacing: 0.02em; white-space: nowrap;
+  background: var(--bg-soft);
   border-bottom: 1px solid var(--border-strong);
 }
+.md-table tbody tr:nth-child(even) td { background: var(--surface2); }
 .md-table tbody tr:last-child td { border-bottom: 0; }
 .md-table td {
-  font-variant-numeric: tabular-nums; color: var(--text-soft);
+  font-variant-numeric: tabular-nums; color: var(--text);
 }
+.md-table .badge { font-size: 15.5px; font-weight: 800; }
 .md-table .ta-right { text-align: right; }
 .md-table .ta-center { text-align: center; }
 
@@ -728,8 +735,9 @@ p { margin: 0; }
   .post { padding-top: 36px; }
   .prose { font-size: 16px; }
   .prose h2 { font-size: 20px; }
-  .md-table { font-size: 13.5px; min-width: 380px; }
-  .md-table th, .md-table td { padding: 9px 10px; }
+  .md-table { font-size: 14.5px; min-width: 440px; }
+  .md-table th, .md-table td { padding: 12px 12px; }
+  .md-table .badge { font-size: 14.5px; }
 }
 
 @media (max-width: 420px) {
