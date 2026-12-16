@@ -744,3 +744,31 @@ p { margin: 0; }
     animation: none !important;
   }
 }
+
+/* ---------------------------------------------------------------- 검색 */
+.search-toggle {
+  flex: none; border: 0; background: transparent; cursor: pointer;
+  color: var(--text-soft); font: inherit; font-weight: 600; font-size: 14.5px;
+  padding: 6px 0;
+}
+.search-toggle:hover, .search-toggle[aria-expanded="true"] { color: var(--text); }
+.search-panel { border-top: 1px solid var(--border); padding: 18px 0 8px; }
+.search-input {
+  width: 100%; border: 0; border-bottom: 2px solid var(--text);
+  background: transparent; color: var(--text); font: inherit;
+  font-size: 20px; font-weight: 650; letter-spacing: -0.02em;
+  padding: 4px 2px 10px; border-radius: 0; outline: none;
+}
+.search-input:focus { border-bottom-color: var(--accent); }
+.search-input::placeholder { color: var(--muted); font-weight: 500; }
+.search-results { padding: 6px 0 10px; }
+.search-result {
+  display: block; padding: 13px 2px; color: var(--text);
+  border-bottom: 1px solid var(--border);
+}
+.search-result:last-child { border-bottom: 0; }
+.search-result:hover { text-decoration: none; }
+.search-result:hover .search-result-title { color: var(--accent-strong); }
+.search-result-title { display: block; font-weight: 700; letter-spacing: -0.02em; line-height: 1.45; }
+.search-result-meta { display: block; margin-top: 3px; font-size: 13px; color: var(--muted); }
+.search-empty { padding: 14px 2px; color: var(--muted); font-size: 14.5px; }

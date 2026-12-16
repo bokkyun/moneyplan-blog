@@ -721,8 +721,8 @@ class Site:
             "site_name": esc(self.site["name"]),
             "theme_color": esc(self.site.get("theme_color", "#2a554a")),
             "favicon_href": "/static/img/favicon.svg",
-            "css_href": "/static/css/style.css?v=3",
-            "js_href": "/static/js/main.js?v=1",
+            "css_href": "/static/css/style.css?v=4",
+            "js_href": "/static/js/main.js?v=2",
             "header": self.header(active),
             "banner_top": self.banner(),
             "footer": self.footer(),
@@ -958,6 +958,18 @@ def build(site: Site):
         path="/404.html",
         robots="noindex,follow",
     ))
+
+    # ---- 검색 인덱스 ------------------------------------------------------
+    search_index = [{
+        "title": p["title"],
+        "url": "/posts/%s/" % p["slug"],
+        "date": iso_date(p["date"]),
+        "tags": [str(t) for t in (p["tags"] or [])],
+        "desc": p["description"],
+        "summary": " ".join(str(s) for s in (p["summary"] or [])),
+    } for p in posts]
+    write(out_dir / "search-index.json",
+          json.dumps(search_index, ensure_ascii=False))
 
     # ---- RSS ------------------------------------------------------------
     items = "".join(
