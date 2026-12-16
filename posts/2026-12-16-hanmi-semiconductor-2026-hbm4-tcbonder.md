@@ -29,7 +29,7 @@ draft: false
 최근 한 달로 넓히면 신호는 19건입니다. 11월 18일 두 건으로 시작해 11월 24일과 27일에 각각 세 건, 11월 30일 두 건이 붙었고, 12월 초반의 이동평균 골든크로스와 RSI 50선 돌파를 지나 오늘 세 건으로 이어졌습니다. 아래 영상은 최근 25거래일 일봉에 11월 26일 이후 신호 14건을 날짜 순서대로 하나씩 켜는 애니메이션입니다.
 
 <video autoplay loop muted playsinline width="100%" style="border-radius:14px;margin:1rem 0;border:1px solid #dde8e3;" preload="metadata">
-  <source src="/static/img/posts/2026-12-16-hanmi-semiconductor-2026-hbm4-tcbonder-signal.mp4?v=1" type="video/mp4" />
+  <source src="/static/img/posts/2026-12-16-hanmi-semiconductor-2026-hbm4-tcbonder-signal.mp4?v=2" type="video/mp4" />
 </video>
 
 주가는 오늘 아침 157,200원으로 출발해 오전 11시 44분 170,100원까지 올랐습니다(전일 대비 +4.42%). 20일선은 164,375원으로, 오늘 주가는 그 위에 있습니다. 직전 다섯 거래일(12월 9~15일) 가운데 사흘을 내렸던 종목이 하루 만에 20일선을 되찾은 셈입니다.
