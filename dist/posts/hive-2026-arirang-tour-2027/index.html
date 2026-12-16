@@ -32,7 +32,7 @@
       crossorigin
       href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"
     />
-    <link rel="stylesheet" href="/static/css/style.css?v=3" />
+    <link rel="stylesheet" href="/static/css/style.css?v=4" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-GJLX6Z71DE"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -76,6 +76,14 @@
       <span class="nav-toggle-bar"></span><span class="sr-only">메뉴</span>
     </button>
     <nav class="site-nav" id="site-nav"><a href="/">홈</a><a href="/posts/" class="active">종목 분석</a><a href="/about/">블로그 소개</a></nav>
+    <button class="search-toggle" type="button" aria-expanded="false" aria-controls="search-panel">검색</button>
+  </div>
+  <div class="search-panel" id="search-panel" hidden>
+    <div class="wrap">
+      <label class="sr-only" for="search-input">글 검색</label>
+      <input class="search-input" id="search-input" type="search" placeholder="종목명·키워드로 검색 (예: 하이브)" autocomplete="off" />
+      <div class="search-results" id="search-results" role="listbox" aria-label="검색 결과"></div>
+    </div>
   </div>
 </header>
 
@@ -204,6 +212,6 @@
   </div>
 </footer>
 
-    <script src="/static/js/main.js?v=1" defer></script>
+    <script src="/static/js/main.js?v=2" defer></script>
   </body>
 </html>
