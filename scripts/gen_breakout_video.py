@@ -337,8 +337,11 @@ class BreakoutVideo:
         # 이벤트
         self.events = self._find_events()
         if self.sig_items:
-            # 스캔 신호는 패널이 설명하므로 폴백 시그널 이벤트를 만들지 않는다
-            self.events = [e for e in self.events if e["kind"] in ("ma", "macd")]
+            # 스캔 신호는 패널이 설명하므로 폴백 시그널 이벤트를 만들지 않고,
+            # 과거 날짜에 발생한 지표 교차도 표시하지 않는다(오늘 신호만 남긴다).
+            today = self.sig_items[-1]["d"]
+            self.events = [e for e in self.events
+                           if e["kind"] in ("ma", "macd") and e["date"] == today]
 
         # 애니메이션 타이밍
         self.T_AXIS = 0.30
