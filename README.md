@@ -152,6 +152,30 @@ python3 build.py --force-thumbs          # 빌드하면서 전체 재생성
 
 `items`가 비어 있으면 "준비 중" 안내가 대신 나옵니다.
 
+## 댓글 (로그인 없이 닉네임 + 비밀번호)
+
+글 하단에 붙는 댓글입니다. 독자는 가입·로그인 없이 닉네임·비밀번호·내용만 쓰고,
+자기 댓글은 같은 비밀번호로 지울 수 있습니다.
+
+- 파일: `templates/partials/comments.html`(마크업) · `static/js/comments.js`(동작) ·
+  `static/css/style.css`의 `/* 댓글 */` 블록. `templates/post.html`의 `{{comments}}`가 넣습니다.
+- 저장: Supabase 프로젝트 `the_first_project`(`qrucuqdehrdqgsunfwfd`)의 `public.blog_comments`
+  - 공개 조회는 `public.blog_comments_public` 뷰 — `password_hash`는 어떤 경로로도 조회되지 않습니다.
+  - 쓰기는 anon 키로 허용(RLS `blog_comments_insert`), 원본 테이블 SELECT 정책은 없음,
+    삭제는 `delete_blog_comment(comment_id, pw_hash)` RPC가 비밀번호 해시가 맞을 때만 처리.
+- 비밀번호는 브라우저에서 **PBKDF2-SHA256(150,000회, salt=댓글 id)** 로 해시해 보냅니다.
+  원문은 서버로 가지 않고, 해시도 화면에 다시 나오지 않습니다.
+- 프론트에는 공개 키(`sb_publishable_…`)만 있습니다. **`SUPABASE_SERVICE_ROLE_KEY`는 절대 넣지 마세요.**
+- 캐시: `comments.js`를 고치면 `templates/partials/comments.html`의 `?v=` 숫자를,
+  CSS를 고치면 `build.py`의 `css_href` 버전을 함께 올리고 빌드하세요.
+- 끄기: `templates/post.html`에서 `{{comments}}` 한 줄을 지우고 빌드.
+- 관리자로 지우기: Supabase 대시보드 → SQL Editor
+
+```sql
+select id, slug, author, content, created_at from public.blog_comments_public order by created_at desc;
+delete from public.blog_comments where id = '<댓글 id>';
+```
+
 ## 디자인 바꾸기
 
 - 색·폰트: `static/css/style.css`의 `:root` 변수
