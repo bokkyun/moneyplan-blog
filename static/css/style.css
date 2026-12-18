@@ -474,20 +474,37 @@ p { margin: 0; }
 .prose a:hover { text-decoration-color: var(--accent); }
 
 /* 표 */
+.table-block { margin: 1.7em 0; }
+.table-unit {
+  margin: 0 0 7px; text-align: right;
+  font-size: 12.5px; font-weight: 600; line-height: 1.4;
+  color: var(--muted); letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
 .table-wrap {
-  overflow-x: auto;
+  overflow-x: auto; overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
   border-top: 2px solid var(--text);
   border-bottom: 1px solid var(--border-strong);
-  margin: 1.6em 0;
+  margin: 0;
+}
+.table-wrap::-webkit-scrollbar { height: 7px; }
+.table-wrap::-webkit-scrollbar-track { background: transparent; }
+.table-wrap::-webkit-scrollbar-thumb {
+  background: var(--border-strong); border-radius: 99px;
 }
 .md-table {
   width: 100%; border-collapse: collapse;
-  font-size: 15.5px; line-height: 1.6; min-width: 460px;
+  font-size: 15.5px; line-height: 1.55; min-width: 460px;
 }
 .md-table th, .md-table td {
-  padding: 14px 14px; text-align: left;
+  overflow-wrap: break-word;
+  padding: 13px 14px; text-align: left;
   border-bottom: 1px solid var(--border);
-  vertical-align: top;
+  vertical-align: middle;
 }
 .md-table thead th {
   color: var(--text); font-weight: 700; font-size: 13.5px;
@@ -500,9 +517,19 @@ p { margin: 0; }
 .md-table td {
   font-variant-numeric: tabular-nums; color: var(--text);
 }
-.md-table .badge { font-size: 15.5px; font-weight: 800; }
+/* 첫 열은 행 이름이라 낱말 중간에서 끊기지 않게 한다. */
+.md-table th:first-child, .md-table td:first-child {
+  word-break: keep-all; overflow-wrap: normal;
+}
+.md-table.first-nowrap th:first-child, .md-table.first-nowrap td:first-child {
+  white-space: nowrap;
+}
+/* 숫자 열은 자리수를 맞춰 오른쪽 정렬, 줄바꿈 없음 */
 .md-table .ta-right { text-align: right; }
+.md-table .ta-num { white-space: nowrap; }
 .md-table .ta-center { text-align: center; }
+.md-table .badge { font-size: 15.5px; font-weight: 800; white-space: nowrap;
+}
 
 /* 이전/다음 글 */
 .post-nav {
@@ -735,9 +762,23 @@ p { margin: 0; }
   .post { padding-top: 36px; }
   .prose { font-size: 16px; }
   .prose h2 { font-size: 20px; }
-  .md-table { font-size: 14.5px; min-width: 440px; }
-  .md-table th, .md-table td { padding: 12px 12px; }
-  .md-table .badge { font-size: 14.5px; }
+  .md-table { font-size: 14px; min-width: 0; }
+  .md-table th, .md-table td { padding: 11px 10px; }
+  .md-table thead th { font-size: 12.5px; }
+  .md-table .badge { font-size: 13.5px; }
+  .table-unit { font-size: 12px; margin-bottom: 6px; }
+  /* 좌우로 밀어 볼 때 행 이름(첫 열)이 따라오게 고정한다. */
+  .md-table th:first-child, .md-table td:first-child {
+    position: sticky; left: 0; z-index: 1;
+    background: var(--bg);
+    box-shadow: inset -1px 0 0 var(--border);
+  }
+  .md-table thead th:first-child {
+    background: var(--bg-soft); z-index: 2;
+  }
+  .md-table tbody tr:nth-child(even) td:first-child {
+    background: var(--surface2);
+  }
 }
 
 @media (max-width: 420px) {

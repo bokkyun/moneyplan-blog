@@ -201,7 +201,56 @@ def _split_row(line: str) -> list:
     return [c.strip() for c in s.split("|")]
 
 
-def _table_html(header_line: str, sep_line: str, rows: list) -> str:
+# --------------------------------------------------------------------------
+# 표 단위(caption)
+#
+# 행 라벨에 붙은 '(억 원)' 같은 단위는 좁은 화면에서 라벨을 한 글자씩 쪼개
+# 표를 세로로 길게 만든다. 그래서 표 바로 위 '단위: 억 원' 줄 한 줄로 올린다.
+#   - 글에 `단위: 억 원` 줄이 있으면 그대로 캡션으로 쓴다.
+#   - 없으면 첫 열 라벨에서 같은 단위가 두 번 이상 반복될 때 자동으로 올린다.
+#   - 캡션과 같은 단위가 행 라벨·열 머리에 붙어 있으면 그 단위만 떼어 낸다.
+#     (조 원·억 원처럼 섞인 표, 영업이익률(%)·주당순이익(원)처럼 단위가 다른
+#      행은 각자 표기를 남겨 혼동이 없게 한다.)
+# --------------------------------------------------------------------------
+
+_UNIT_NAMES = {
+    "억원": "억 원", "억 원": "억 원",
+    "조원": "조 원", "조 원": "조 원",
+    "천원": "천 원", "천 원": "천 원",
+    "백만원": "백만 원", "백만 원": "백만 원",
+    "만원": "만 원", "만 원": "만 원",
+    "원": "원",
+    "달러": "달러", "달러/톤": "달러/톤",
+    "억달러": "억 달러", "억 달러": "억 달러",
+    "만달러": "만 달러", "만 달러": "만 달러",
+}
+
+_UNIT_SUFFIX_RE = re.compile(
+    r"^(.*\S)\s*\((%s)\)$" % "|".join(
+        re.escape(u) for u in sorted(_UNIT_NAMES, key=len, reverse=True)))
+
+_UNIT_PARAGRAPH_RE = re.compile(r"^<p>단위\s*[:：]\s*(.+?)</p>$")
+
+_NUMERIC_CELL_RE = re.compile(
+    r"^[-+]?[\d,]+(?:\.\d+)?\s*(?:%|원|억\s*원|조\s*원|억|조|배)?$")
+
+
+def _norm_unit(name: str):
+    """'(억 원)' 안의 표기를 '억 원' 꼴로 맞춘다."""
+    return _UNIT_NAMES.get(name.strip())
+
+
+def _unit_in_caption(caption: str):
+    """캡션 문구에서 뗄 단위 하나를 고른다. 섞여 있으면 None(그대로 둔다)."""
+    found = []
+    for raw, norm in _UNIT_NAMES.items():
+        if raw in caption and norm not in found:
+            found.append(norm)
+    return found[0] if len(found) == 1 else None
+
+
+def _table_html(header_line: str, sep_line: str, rows: list,
+                unit_text: str | None = None) -> str:
     heads = _split_row(header_line)
     aligns = []
     for cell in _split_row(sep_line):
@@ -215,22 +264,92 @@ def _table_html(header_line: str, sep_line: str, rows: list) -> str:
     while len(aligns) < len(heads):
         aligns.append("left")
 
-    def cell_attr(idx):
-        a = aligns[idx] if idx < len(aligns) else "left"
-        return ' class="ta-%s"' % a if a != "left" else ""
+    body = [_split_row(row) for row in rows]
 
-    out = ['<div class="table-wrap"><table class="md-table stock-table"><thead><tr>']
+    caption = None
+    declared = None
+    if unit_text:
+        caption = unit_text.strip()
+        declared = _unit_in_caption(caption)
+    else:
+        counts: dict = {}
+        for cells in body:
+            if not cells:
+                continue
+            m = _UNIT_SUFFIX_RE.match(cells[0])
+            if m:
+                norm = _norm_unit(m.group(2))
+                counts[norm] = counts.get(norm, 0) + 1
+        if counts:
+            norm = max(counts, key=lambda k: counts[k])
+            if counts[norm] >= 2 and counts[norm] * 2 >= len(body):
+                declared = norm
+                caption = norm
+
+    def strip_unit(text: str) -> str:
+        m = _UNIT_SUFFIX_RE.match(text.strip())
+        if m and declared and _norm_unit(m.group(2)) == declared:
+            return m.group(1).strip()
+        return text
+
+    if declared:
+        heads = [strip_unit(h) for h in heads]
+        for cells in body:
+            if cells:
+                cells[0] = strip_unit(cells[0])
+
+    # 숫자만 든 열은 오른쪽 정렬 + 줄바꿈 없음(tabular-nums는 CSS)
+    def _is_number(value: str) -> bool:
+        v = value.strip().replace("*", "").strip()
+        return bool(v) and bool(_NUMERIC_CELL_RE.match(v))
+
+    nums = set()
+    for idx in range(len(heads)):
+        vals = [c[idx] for c in body if idx < len(c)]
+        if len(vals) >= 2 and sum(1 for v in vals if _is_number(v)) >= max(2, int(len(vals) * 0.6)):
+            nums.add(idx)
+
+    right = {i for i, a in enumerate(aligns) if a == "right"} | nums
+
+    def cell_attr(idx):
+        if idx == 0:
+            # 첫 열은 행 이름이라 정렬 기호가 있어도 왼쪽에 둔다.
+            return ""
+        a = aligns[idx] if idx < len(aligns) else "left"
+        if idx in right:
+            a = "right"
+        if a == "left":
+            return ""
+        cls = "ta-%s" % a
+        if idx in nums:
+            cls += " ta-num"
+        return ' class="%s"' % cls
+
+    # 첫 열 이름이 짧은 표는 한 줄로 고정한다(날짜·종목명 등).
+    # 이름이 긴 표는 고정하지 않고 낱말 단위로만 줄바꿈한다(CSS word-break: keep-all).
+    def _plain(text: str) -> str:
+        text = re.sub(r"\{badge:([^}:]*)(?::[^}]*)?\}", r"\1", text)
+        text = text.replace("*", "").replace("`", "")
+        return text.strip()
+
+    first_cells = [_plain(c[0]) for c in body if c]
+    tight = bool(first_cells) and max(len(t) for t in first_cells) <= 12
+    table_class = "md-table stock-table" + (" first-nowrap" if tight else "")
+
+    out = ['<div class="table-block">']
+    if caption:
+        out.append('<p class="table-unit">단위: %s</p>' % _esc(caption))
+    out.append('<div class="table-wrap"><table class="%s"><thead><tr>' % table_class)
     for idx, h in enumerate(heads):
         out.append("<th%s>%s</th>" % (cell_attr(idx), inline(h)))
     out.append("</tr></thead><tbody>")
-    for row in rows:
-        cells = _split_row(row)
+    for cells in body:
         out.append("<tr>")
         for idx in range(len(heads)):
             value = cells[idx] if idx < len(cells) else ""
             out.append("<td%s>%s</td>" % (cell_attr(idx), inline(value)))
         out.append("</tr>")
-    out.append("</tbody></table></div>")
+    out.append("</tbody></table></div></div>")
     return "".join(out)
 
 
@@ -356,7 +475,14 @@ def md_to_html(text: str) -> str:
             while i < n and lines[i].strip() and "|" in lines[i]:
                 rows.append(lines[i])
                 i += 1
-            out.append(_table_html(header_line, sep_line, rows))
+            # 바로 앞 줄이 '단위: 억 원' 한 줄이면 표 캡션으로 올린다.
+            unit_text = None
+            if out:
+                m_unit = _UNIT_PARAGRAPH_RE.match(out[-1].strip())
+                if m_unit:
+                    unit_text = m_unit.group(1)
+                    out.pop()
+            out.append(_table_html(header_line, sep_line, rows, unit_text))
             continue
 
         # 인용
@@ -721,7 +847,7 @@ class Site:
             "site_name": esc(self.site["name"]),
             "theme_color": esc(self.site.get("theme_color", "#2a554a")),
             "favicon_href": "/static/img/favicon.svg",
-            "css_href": "/static/css/style.css?v=5",
+            "css_href": "/static/css/style.css?v=6",
             "js_href": "/static/js/main.js?v=3",
             "header": self.header(active),
             "banner_top": self.banner(),
