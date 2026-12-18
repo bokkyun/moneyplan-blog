@@ -771,7 +771,7 @@ p { margin: 0; }
   .md-table th:first-child, .md-table td:first-child {
     position: sticky; left: 0; z-index: 1;
     background: var(--bg);
-    box-shadow: inset -1px 0 0 var(--border);
+    box-shadow: 7px 0 9px -7px rgba(28, 31, 29, 0.3), inset -1px 0 0 var(--border);
   }
   .md-table thead th:first-child {
     background: var(--bg-soft); z-index: 2;
