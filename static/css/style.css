@@ -396,6 +396,31 @@ p { margin: 0; }
 
 /* -------------------------------------------------------------- 글 상세 */
 .post { padding: 56px 0 24px; }
+
+/* 현재 위치 */
+.breadcrumb {
+  margin-bottom: 14px;
+  font-size: 12.5px; font-weight: 600; color: var(--muted);
+}
+.breadcrumb ol {
+  display: flex; align-items: center; gap: 6px;
+  min-width: 0; margin: 0; padding: 0; list-style: none;
+}
+.breadcrumb li {
+  flex: none; display: inline-flex; align-items: center; gap: 6px;
+  white-space: nowrap;
+}
+.breadcrumb li + li::before {
+  content: "›"; color: var(--border-strong); font-weight: 400;
+}
+.breadcrumb a { color: var(--muted); }
+.breadcrumb a:hover { color: var(--accent-strong); text-decoration: none; }
+.breadcrumb li[aria-current="page"] {
+  flex: 0 1 auto; min-width: 0; display: block;
+  overflow: hidden; text-overflow: ellipsis;
+  color: var(--text-soft);
+}
+
 .post-head {
   padding-bottom: 26px; margin-bottom: 30px;
   border-bottom: 1px solid var(--border);
@@ -551,6 +576,63 @@ p { margin: 0; }
   letter-spacing: 0.06em; color: var(--muted); margin-bottom: 4px;
 }
 .post-nav strong { font-size: 16px; font-weight: 700; }
+
+/* 관련 종목분석 */
+.related-posts {
+  margin: 44px 0 0;
+  padding-top: 30px;
+  border-top: 1px solid var(--border);
+}
+.related-head { margin-bottom: 6px; }
+.related-title {
+  font-size: 19px; font-weight: 800; letter-spacing: -0.03em; color: var(--text);
+}
+.related-note {
+  margin-top: 6px; font-size: 13.5px; line-height: 1.6; color: var(--muted);
+}
+.related-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  column-gap: 28px;
+}
+.related-card { border-bottom: 1px solid var(--border); }
+.related-card-link {
+  display: block; padding: 18px 0 20px;
+  color: inherit;
+}
+.related-card-link:hover { text-decoration: none; }
+.related-card-link:hover .related-card-title {
+  text-decoration: underline; text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.related-card-thumb {
+  display: block;
+  aspect-ratio: 1200 / 630;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+}
+.related-card-thumb img {
+  display: block; width: 100%; height: 100%; object-fit: cover;
+}
+.related-card-body { margin-top: 12px; min-width: 0; }
+.related-card-date {
+  font-size: 12.5px; font-weight: 600; color: var(--muted);
+  font-variant-numeric: tabular-nums; letter-spacing: 0.02em;
+}
+.related-card-title {
+  margin-top: 5px;
+  font-size: 16.5px; font-weight: 750; line-height: 1.45; letter-spacing: -0.025em;
+  color: var(--text);
+  display: -webkit-box; -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical; overflow: hidden;
+}
+.related-card-desc {
+  margin-top: 7px;
+  font-size: 13.5px; line-height: 1.62; color: var(--text-soft);
+  display: -webkit-box; -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical; overflow: hidden;
+}
 
 /* 아카이브 */
 .page-head {
@@ -760,6 +842,15 @@ p { margin: 0; }
   .post-card-link { grid-template-columns: 1fr 104px; gap: 16px; padding: 20px 0; }
   .post-card-title { font-size: 16.5px; }
   .post { padding-top: 36px; }
+  .related-grid { grid-template-columns: 1fr; column-gap: 0; }
+  .related-card-link {
+    display: grid; grid-template-columns: 1fr 104px;
+    gap: 14px; padding: 16px 0; align-items: start;
+  }
+  .related-card-thumb { order: 2; aspect-ratio: 4 / 3; }
+  .related-card-body { order: 1; margin-top: 0; }
+  .related-card-title { font-size: 15.5px; -webkit-line-clamp: 3; }
+  .related-card-desc { display: none; }
   .prose { font-size: 16px; }
   .prose h2 { font-size: 20px; }
   .md-table { font-size: 14px; min-width: 0; }

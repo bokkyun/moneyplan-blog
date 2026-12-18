@@ -711,6 +711,16 @@ def faq_html(pairs: list) -> str:
     return '<section class="faq"><h2 id="faq">자주 묻는 질문</h2>%s</section>' % items
 
 
+def jsonld_script(data: dict) -> str:
+    """JSON-LD 를 script 태그로 감싼다.
+
+    중첩 객체의 '}}'가 템플릿 변수/검사(check.py)에 걸리지 않도록 띄워 쓰고(JSON 의미는 같다),
+    문자열 속 '</script>' 가 태그를 닫지 못하게 '</' 를 이스케이프한다.
+    """
+    text = json.dumps(data, ensure_ascii=False).replace("</", "<\\/").replace("}}", "} }")
+    return '<script type="application/ld+json">%s</script>' % text
+
+
 def faq_jsonld(pairs: list) -> str:
     if not pairs:
         return ""
@@ -723,9 +733,7 @@ def faq_jsonld(pairs: list) -> str:
             for q, a in pairs
         ],
     }
-    # 중첩 객체의 '}}'가 템플릿 변수 검사에 걸리지 않도록 띄워 쓴다(JSON으로는 동일).
-    text = json.dumps(data, ensure_ascii=False).replace("}}", "} }")
-    return '<script type="application/ld+json">%s</script>' % text
+    return jsonld_script(data)
 
 
 def tag_list(tags) -> str:
@@ -841,6 +849,7 @@ class Site:
              path: str, active: str = "", og_type: str = "website",
              extra_head: str = "", jsonld: str = "",
              og_image: str | None = None,
+             og_extra: str = "",
              robots: str = "index,follow,max-image-preview:large,max-snippet:-1") -> str:
         ctx = dict(ctx)
         analytics = self.analytics_snippet()
@@ -853,16 +862,19 @@ class Site:
             "html_lang": esc(self.site.get("lang", "ko")),
             "title": esc(title),
             "meta_description": esc(description),
+            "author": esc(self.site.get("author", "")),
             "canonical": esc(self.base_url + path),
             "robots": esc(robots),
             "og_type": og_type,
+            "og_locale": esc(self.site.get("locale", "ko_KR")),
             "og_title": esc(title),
             "og_description": esc(description),
             "og_image": esc(image_url),
+            "og_extra": og_extra,
             "site_name": esc(self.site["name"]),
             "theme_color": esc(self.site.get("theme_color", "#2a554a")),
             "favicon_href": "/static/img/favicon.svg",
-            "css_href": "/static/css/style.css?v=7",
+            "css_href": "/static/css/style.css?v=8",
             "js_href": "/static/js/main.js?v=3",
             "header": self.header(active),
             "banner_top": self.banner(),
@@ -908,6 +920,75 @@ class Site:
             }))
         out.append("</div>")
         return "".join(out)
+
+    # -- 관련글 추천 ------------------------------------------------------
+    _RELATED_STOP = {
+        "주가", "주가전망", "전망", "실적", "배당", "목표주가", "분석", "주식", "종목",
+        "테마", "시그널", "매수", "매도", "재무제표", "밸류에이션",
+        "1분기", "2분기", "3분기", "4분기",
+    }
+
+    @classmethod
+    def _related_tokens(cls, post: dict) -> set:
+        """태그를 낱말 단위로 쪼개 관련도 비교에 쓸 토큰 집합을 만든다."""
+        tokens = set()
+        for tag in _as_list(post.get("tags")):
+            for chunk in re.split(r"[\s,/·|()+]+", str(tag).lower()):
+                tok = chunk.strip(".,'\"[]()")
+                if len(tok) >= 2 and tok not in cls._RELATED_STOP:
+                    tokens.add(tok)
+        return tokens
+
+    @staticmethod
+    def _token_partial(a: str, b: str) -> bool:
+        """HBM4·HBM4E 처럼 영문·숫자 토큰이 한쪽을 포함하면 같은 주제로 본다."""
+        if a == b or not (a.isascii() and b.isascii()):
+            return False
+        return min(len(a), len(b)) >= 3 and (a.startswith(b) or b.startswith(a))
+
+    def related_posts(self, post: dict, limit: int = 4) -> list:
+        """태그가 겹치는 글을 먼저 고르고, 모자라면 최신 글로 채워 3~4편을 돌려준다."""
+        mine = self._related_tokens(post)
+        scored = []
+        for cand in self.published:
+            if cand["slug"] == post["slug"]:
+                continue
+            theirs = self._related_tokens(cand)
+            shared = mine & theirs
+            score = 3 * len(shared)
+            for a in mine - shared:
+                for b in theirs - shared:
+                    if self._token_partial(a, b):
+                        score += 1
+            scored.append((score, iso_date(cand["date"]), cand["slug"], cand))
+        scored.sort(key=lambda row: (row[0], row[1], row[2]), reverse=True)
+        return [row[3] for row in scored[:limit]]
+
+    def related_section(self, post: dict, limit: int = 4) -> str:
+        picks = self.related_posts(post, limit=limit)
+        if not picks:
+            return ""
+        cards = []
+        for cand in picks:
+            thumb = self.thumb(cand["slug"])
+            thumb_html = ""
+            if thumb:
+                thumb_html = (
+                    '<div class="related-card-thumb"><img src="%s" alt="%s" '
+                    'width="1200" height="630" loading="lazy" /></div>'
+                    % (esc(thumb), esc(cand["title"])))
+            cards.append(
+                '<article class="related-card">'
+                '<a class="related-card-link" href="/posts/%s/">'
+                '%s'
+                '<div class="related-card-body">'
+                '<p class="related-card-date"><time datetime="%s">%s</time></p>'
+                '<h3 class="related-card-title">%s</h3>'
+                '<p class="related-card-desc">%s</p>'
+                '</div></a></article>'
+                % (esc(cand["slug"]), thumb_html, esc(iso_date(cand["date"])),
+                   esc(fmt_date(cand["date"])), esc(cand["title"]), esc(cand["description"])))
+        return partial("related-posts", {"related_cards": "".join(cards)})
 
     def signal_board(self) -> str:
         data = self.signals or {}
@@ -1011,27 +1092,69 @@ def build(site: Site):
                              % (older["slug"], esc(older["title"])))
         thumb = site.thumb(post["slug"])
         og_image = (site.base_url + thumb) if thumb else None
-        jsonld_data = {
+        image_url = og_image or (site.base_url + "/static/img/og-cover.png")
+        post_url = site.base_url + "/posts/%s/" % post["slug"]
+        published = iso_date(post["date"])
+        modified = iso_date(post["updated"] or post["date"])
+        post_tags = _as_list(post["tags"])
+        article_ld = {
             "@context": "https://schema.org",
             "@type": "BlogPosting",
+            "@id": post_url + "#article",
+            "url": post_url,
             "headline": post["title"],
             "description": post["description"],
-            "datePublished": iso_date(post["date"]),
-            "dateModified": iso_date(post["updated"] or post["date"]),
-            "author": {"@type": "Person", "name": site.site.get("author", "")},
-            "publisher": {"@type": "Organization", "name": site.site["name"]},
-            "mainEntityOfPage": site.base_url + "/posts/%s/" % post["slug"],
+            "datePublished": published,
+            "dateModified": modified,
+            "author": {
+                "@type": "Person",
+                "name": site.site.get("author", ""),
+                "url": site.base_url + "/about/",
+            },
+            "publisher": {
+                "@type": "Organization",
+                "name": site.site["name"],
+                "url": site.base_url + "/",
+                "logo": {
+                    "@type": "ImageObject",
+                    "url": site.base_url + "/static/img/og-cover.png",
+                    "width": 1200,
+                    "height": 630,
+                },
+            },
+            "image": [{
+                "@type": "ImageObject",
+                "url": image_url,
+                "width": 1200,
+                "height": 630,
+            }],
+            "mainEntityOfPage": {"@type": "WebPage", "@id": post_url},
             "inLanguage": "ko-KR",
+            "articleSection": "종목 분석",
+            "keywords": ", ".join(str(t) for t in post_tags),
+            "isPartOf": {"@type": "Blog", "name": site.site["name"], "url": site.base_url + "/"},
         }
-        if og_image:
-            jsonld_data["image"] = [og_image]
-        jsonld = json.dumps(jsonld_data, ensure_ascii=False)
+        breadcrumb_ld = {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "홈", "item": site.base_url + "/"},
+                {"@type": "ListItem", "position": 2, "name": "종목 분석", "item": site.base_url + "/posts/"},
+                {"@type": "ListItem", "position": 3, "name": post["title"], "item": post_url},
+            ],
+        }
+        article_meta_lines = [
+            '<meta property="article:published_time" content="%s" />' % published,
+            '<meta property="article:modified_time" content="%s" />' % modified,
+            '<meta property="article:section" content="종목 분석" />',
+        ] + ['<meta property="article:tag" content="%s" />' % esc(str(t)) for t in post_tags]
         page_html = site.page(
             "post.html",
             {
                 "post_title": esc(post["title"]),
                 "post_description": esc(post["description"]),
                 "post_date": esc(fmt_date(post["date"])),
+                "post_date_iso": esc(published),
                 "post_updated": ("수정 " + esc(fmt_date(post["updated"]))) if post["updated"] else "",
                 "post_tags": tag_list(post["tags"]),
                 "post_summary": summary_html(post["summary"]),
@@ -1040,6 +1163,7 @@ def build(site: Site):
                 "post_faq": faq_html(post["faq"]),
                 "cta_block": site.cta(),
                 "prev_next": ('<nav class="post-nav">%s</nav>' % "".join(prev_next)) if prev_next else "",
+                "related_posts": site.related_section(post),
                 "comments": partial("comments", {"comment_slug": esc(post["slug"])}),
             },
             title="%s | %s" % (post["title"], site.site["name"]),
@@ -1048,7 +1172,8 @@ def build(site: Site):
             active="posts",
             og_type="article",
             og_image=og_image,
-            extra_head='<script type="application/ld+json">%s</script>' % jsonld + faq_jsonld(post["faq"]),
+            og_extra="\n    ".join(article_meta_lines),
+            extra_head=jsonld_script(article_ld) + jsonld_script(breadcrumb_ld) + faq_jsonld(post["faq"]),
         )
         write(out_dir / "posts" / post["slug"] / "index.html", page_html)
 

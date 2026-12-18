@@ -1,8 +1,15 @@
 <article class="post">
   <div class="wrap wrap-narrow">
+    <nav class="breadcrumb" aria-label="breadcrumb">
+      <ol>
+        <li><a href="/">홈</a></li>
+        <li><a href="/posts/">종목 분석</a></li>
+        <li aria-current="page">{{post_title}}</li>
+      </ol>
+    </nav>
     <header class="post-head">
       <p class="post-meta">
-        <time datetime="{{post_date}}">{{post_date}}</time>
+        <time datetime="{{post_date_iso}}">{{post_date}}</time>
         <span class="post-updated">{{post_updated}}</span>
       </p>
       <h1 class="post-title">{{post_title}}</h1>
@@ -14,6 +21,7 @@
     <div class="prose">{{post_body}}{{post_faq}}</div>
     {{cta_block}}
     {{prev_next}}
+    {{related_posts}}
     {{comments}}
   </div>
 </article>

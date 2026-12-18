@@ -126,6 +126,22 @@ faq:
 - `check.py`는 글마다 3줄 요약·FAQ가 있는지, description이 70~160자인지 검사합니다.
   검색 결과에는 description 앞부분만 보이므로 핵심 숫자를 앞에 씁니다.
 
+## SEO — 구조화 데이터와 관련글
+
+- 글마다 JSON-LD 세 블록을 넣습니다: `BlogPosting`(headline·description·datePublished·
+  dateModified·author·publisher/logo·image·mainEntityOfPage) + `BreadcrumbList`(홈 ›
+  종목 분석 › 글 제목) + `FAQPage`(frontmatter `faq`). JSON은 `build.py`의 `jsonld_script()`가
+  만들며, 템플릿 검사(check.py)의 `}}` 오인을 막으려 중첩 닫는 괄호 사이에 공백을 둡니다
+  (JSON 의미는 같음).
+- 글 페이지에는 `canonical`, `og:type=article`, 절대 URL `og:image`, `article:published_time`
+  ·`modified_time`·`section`·`tag`, `meta robots`, `twitter:card`가 들어가고, 본문 위에
+  보이는 breadcrumb(`홈 › 종목 분석 › 글 제목`)이 붙습니다.
+- 글 하단(이전/다음 글 아래, 댓글 위)에 **관련 종목분석** 카드 4개가 자동으로 붙습니다.
+  `Site.related_posts()`가 태그 토큰이 겹치는 글을 먼저 고르고(일반 태그 주가·실적·배당 등은
+  제외, HBM4·HBM4E 같은 영문 토큰은 일부 일치 허용), 모자라면 최신 글로 채웁니다.
+  디자인은 `static/css/style.css`의 `/* 관련 종목분석 */` 블록, 마크업은
+  `templates/partials/related-posts.html`입니다.
+
 ## 썸네일 (모든 글 공통 디자인)
 
 글마다 디자인은 같고 제목 글자만 바뀌는 1200x630 썸네일을 만듭니다.
