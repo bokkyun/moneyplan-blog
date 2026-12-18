@@ -244,10 +244,14 @@ def _norm_unit(name: str):
 
 def _unit_in_caption(caption: str):
     """캡션 문구에서 뗄 단위 하나를 고른다. 섞여 있으면 None(그대로 둔다)."""
+    text = caption
     found = []
-    for raw, norm in _UNIT_NAMES.items():
-        if raw in caption and norm not in found:
-            found.append(norm)
+    for raw in sorted(_UNIT_NAMES, key=len, reverse=True):
+        if raw in text:
+            norm = _UNIT_NAMES[raw]
+            if norm not in found:
+                found.append(norm)
+            text = text.replace(raw, " ")
     return found[0] if len(found) == 1 else None
 
 
