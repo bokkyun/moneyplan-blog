@@ -234,6 +234,8 @@ _UNIT_PARAGRAPH_RE = re.compile(r"^<p>단위\s*[:：]\s*(.+?)</p>$")
 _NUMERIC_CELL_RE = re.compile(
     r"^[-+]?[\d,]+(?:\.\d+)?\s*(?:%|원|억\s*원|조\s*원|억|조|배)?$")
 
+_DATE_CELL_RE = re.compile(r"^\d{4}[-./]\d{1,2}[-./]\d{1,2}$")
+
 
 def _norm_unit(name: str):
     """'(억 원)' 안의 표기를 '억 원' 꼴로 맞춘다."""
@@ -311,6 +313,15 @@ def _table_html(header_line: str, sep_line: str, rows: list,
 
     right = {i for i, a in enumerate(aligns) if a == "right"} | nums
 
+    # 날짜 열도 중간에서 끊기지 않게 한다(2026-12-18 → 2026- / 12- / 18 방지).
+    dates = set()
+    for idx in range(len(heads)):
+        vals = [c[idx].strip() for c in body if idx < len(c)]
+        hits = [v for v in vals if _DATE_CELL_RE.match(v)]
+        others = [v for v in vals if v and v not in ("-", "—", "–") and not _DATE_CELL_RE.match(v)]
+        if hits and not others:
+            dates.add(idx)
+
     def cell_attr(idx):
         if idx == 0:
             # 첫 열은 행 이름이라 정렬 기호가 있어도 왼쪽에 둔다.
@@ -319,9 +330,9 @@ def _table_html(header_line: str, sep_line: str, rows: list,
         if idx in right:
             a = "right"
         if a == "left":
-            return ""
+            return ' class="ta-nowrap"' if idx in dates else ""
         cls = "ta-%s" % a
-        if idx in nums:
+        if idx in nums or idx in dates:
             cls += " ta-num"
         return ' class="%s"' % cls
 

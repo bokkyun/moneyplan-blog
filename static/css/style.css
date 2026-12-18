@@ -526,7 +526,7 @@ p { margin: 0; }
 }
 /* 숫자 열은 자리수를 맞춰 오른쪽 정렬, 줄바꿈 없음 */
 .md-table .ta-right { text-align: right; }
-.md-table .ta-num { white-space: nowrap; }
+.md-table .ta-num, .md-table .ta-nowrap { white-space: nowrap; }
 .md-table .ta-center { text-align: center; }
 .md-table .badge { font-size: 15.5px; font-weight: 800; white-space: nowrap;
 }
