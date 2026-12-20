@@ -42,7 +42,7 @@
       crossorigin
       href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"
     />
-    <link rel="stylesheet" href="/static/css/style.css?v=8" />
+    <link rel="stylesheet" href="/static/css/style.css?v=9" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-GJLX6Z71DE"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -85,7 +85,7 @@
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
       <span class="nav-toggle-bar"></span><span class="sr-only">메뉴</span>
     </button>
-    <nav class="site-nav" id="site-nav"><a href="/">홈</a><a href="/posts/" class="active">종목 분석</a><a href="/about/">블로그 소개</a></nav>
+    <nav class="site-nav" id="site-nav"><a href="/">홈</a><a href="/posts/" class="active">종목 분석</a><a href="/paper-trading/">모의매매 성적표</a><a href="/about/">블로그 소개</a></nav>
   </div>
   <div class="search-panel" id="search-panel">
     <div class="wrap">
@@ -152,6 +152,33 @@
 <blockquote>
 <p>이 글은 정보 제공 목적이며 투자 권유가 아닙니다. 수치는 금융감독원 DART 연결재무제표와 네이버금융 시세(2026-12-08 종가)를 기준으로 정리했고, 투자 판단과 책임은 투자자 본인에게 있습니다.</p>
 </blockquote><section class="faq"><h2 id="faq">자주 묻는 질문</h2><details class="faq-item"><summary>대한유화는 흑자 전환했나요?</summary><p>네. 2023·2024년 영업손실 뒤 2025년 영업이익 527억 원으로 흑자 전환했고, 2026년 1~9월에도 1,145억 원 흑자입니다.</p></details><details class="faq-item"><summary>대한유화 PBR 0.29배면 저평가인가요?</summary><p>12월 8일 종가 88,100원은 BPS 306,472원의 3분의 1이 안 됩니다. 다만 업황이 나빠지면 자본이 줄 수 있다는 우려가 반영된 가격이라, 숫자만으로 저평가라고 단정하기는 어렵습니다.</p></details><details class="faq-item"><summary>대한유화 4분기 실적은 어떻게 예상되나요?</summary><p>10월 13일부터 11월 24일까지 전 사업장 정기보수로 생산이 멈춰, 증권가는 4분기 영업손실 250억 원 안팎을 예상합니다.</p></details><details class="faq-item"><summary>대한유화 부채비율은 얼마인가요?</summary><p>2026년 9월 말 37.1%입니다. 2023년 20.4%에서 올라왔지만 절대 수준은 낮고, 차입금 4,613억 원에 현금및현금성자산 3,469억 원입니다.</p></details></section></div>
+    <aside class="chart-tool-box" aria-label="내 종목 차트분석기">
+      <div class="stock-search" data-stock-search data-endpoint="/static/krx_stocks.json" data-tool-url="https://moneycalai.com/chart-tool">
+  <div class="stock-search-head">
+    <h2 class="stock-search-title" id="stock-search-post-title"><span class="stock-search-mark" aria-hidden="true">📈</span>내 종목 차트분석기</h2>
+    <p class="stock-search-desc">궁금한 종목을 검색하면 머니캘 차트분석기에서 추세 채널·BOS·Entry Long·손익비를 바로 확인할 수 있습니다.</p>
+  </div>
+  <form class="stock-search-form" role="search" autocomplete="off" novalidate>
+    <label class="sr-only" for="stock-search-post">종목명 또는 6자리 종목코드</label>
+    <div class="stock-search-field">
+      <div class="stock-search-inputwrap">
+        <svg class="stock-search-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+          <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <path d="M12.8 12.8 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <input class="stock-search-input" id="stock-search-post" type="text" inputmode="search" enterkeyhint="search"
+          placeholder="종목명 또는 6자리 코드 (예: 삼성전자, 005930)" autocomplete="off" autocapitalize="off" spellcheck="false"
+          role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="stock-search-post-list"
+          aria-labelledby="stock-search-post-title" />
+      </div>
+      <button class="btn btn-primary stock-search-btn" type="submit">차트 분석</button>
+    </div>
+    <ul class="stock-search-list" id="stock-search-post-list" role="listbox" aria-label="종목 검색 결과" hidden></ul>
+  </form>
+  <p class="stock-search-hint">결과를 고르거나 Enter를 누르면 moneycalai.com 차트분석기 새 탭에서 열립니다. 종목명·초성(예: ㅅㅅㅈㅈ → 삼성전자)·6자리 코드 모두 검색됩니다.</p>
+</div>
+
+    </aside>
     <aside class="cta-moneycal" aria-label="MoneyCal AI 안내">
   <div class="cta-copy">
     <p class="cta-eyebrow">MoneyCal AI</p>
@@ -227,6 +254,7 @@
     </div>
     <div class="footer-links">
       <a href="/posts/">종목 분석</a>
+      <a href="/paper-trading/">모의매매 성적표</a>
       <a href="/about/">블로그 소개</a>
       <a href="/rss.xml">RSS</a>
       <a href="https://moneycalai.com" target="_blank" rel="noopener">MoneyCal AI</a>
@@ -242,5 +270,6 @@
 </footer>
 
     <script src="/static/js/main.js?v=3" defer></script>
+    <script src="/static/js/stock-search.js?v=1" defer></script>
   </body>
 </html>

@@ -43,7 +43,7 @@
       crossorigin
       href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"
     />
-    <link rel="stylesheet" href="/static/css/style.css?v=8" />
+    <link rel="stylesheet" href="/static/css/style.css?v=9" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-GJLX6Z71DE"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -86,7 +86,7 @@
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
       <span class="nav-toggle-bar"></span><span class="sr-only">메뉴</span>
     </button>
-    <nav class="site-nav" id="site-nav"><a href="/">홈</a><a href="/posts/" class="active">종목 분석</a><a href="/about/">블로그 소개</a></nav>
+    <nav class="site-nav" id="site-nav"><a href="/">홈</a><a href="/posts/" class="active">종목 분석</a><a href="/paper-trading/">모의매매 성적표</a><a href="/about/">블로그 소개</a></nav>
   </div>
   <div class="search-panel" id="search-panel">
     <div class="wrap">
@@ -174,6 +174,33 @@
 <blockquote>
 <p>이 글은 정보 제공 목적이며 투자 권유가 아닙니다. 수치는 SK하이닉스 IR 경영실적 발표(2023~2025년 연간, 2026년 1~3분기 잠정), 3분기 컨퍼런스콜 요약(2026-10-28), 한국신용평가 자료, 한경코리아마켓·네이버페이 증권 시세(2026-12-11 종가, 12-07 장중 밸류에이션), 에프앤가이드 컨센서스(2026-10-19 기준)를 기준으로 정리했습니다. 언론 보도(연합뉴스·뉴시스·머니투데이·헤럴드경제·딜사이트 등, 2026년 7~12월)로 교차 확인했고, 투자 판단과 책임은 투자자 본인에게 있습니다.</p>
 </blockquote><section class="faq"><h2 id="faq">자주 묻는 질문</h2><details class="faq-item"><summary>SK하이닉스 3분기 배당금은 얼마인가요?</summary><p>주당 20,000원(실적 배당 1만 원 + 키옥시아 특별배당 1만 원), 총 14조 원입니다.</p></details><details class="faq-item"><summary>SK하이닉스 주가는 왜 내렸나요?</summary><p>실적이 아니라 AI 투자 지속성 의심, 젠슨 황 사임·복귀, 오픈AI 매출 정체 보도, AI 인프라 부채 우려가 겹쳤습니다. 2028년 메모리 가격 하락 전망도 반영되고 있습니다.</p></details><details class="faq-item"><summary>SK하이닉스 ADR은 무엇인가요?</summary><p>7월 10일 나스닥에 상장한 미국주식예탁증서로, 티커는 SKHY이고 ADR 10주가 보통주 1주에 해당합니다.</p></details><details class="faq-item"><summary>SK하이닉스 3분기 순이익이 영업이익보다 적은 이유는?</summary><p>외환 관련 순손실 11조 6,000억 원과 투자자산 평가손실 22조 9,000억 원 등 영업외손실 32조 6,000억 원이 반영됐기 때문입니다.</p></details><details class="faq-item"><summary>SK하이닉스 4분기 실적 발표는 언제인가요?</summary><p>1월 말 예정입니다. 10월 중순 에프앤가이드 기준 4분기 영업이익 컨센서스는 87조 2,701억 원입니다.</p></details></section></div>
+    <aside class="chart-tool-box" aria-label="내 종목 차트분석기">
+      <div class="stock-search" data-stock-search data-endpoint="/static/krx_stocks.json" data-tool-url="https://moneycalai.com/chart-tool">
+  <div class="stock-search-head">
+    <h2 class="stock-search-title" id="stock-search-post-title"><span class="stock-search-mark" aria-hidden="true">📈</span>내 종목 차트분석기</h2>
+    <p class="stock-search-desc">궁금한 종목을 검색하면 머니캘 차트분석기에서 추세 채널·BOS·Entry Long·손익비를 바로 확인할 수 있습니다.</p>
+  </div>
+  <form class="stock-search-form" role="search" autocomplete="off" novalidate>
+    <label class="sr-only" for="stock-search-post">종목명 또는 6자리 종목코드</label>
+    <div class="stock-search-field">
+      <div class="stock-search-inputwrap">
+        <svg class="stock-search-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+          <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <path d="M12.8 12.8 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <input class="stock-search-input" id="stock-search-post" type="text" inputmode="search" enterkeyhint="search"
+          placeholder="종목명 또는 6자리 코드 (예: 삼성전자, 005930)" autocomplete="off" autocapitalize="off" spellcheck="false"
+          role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="stock-search-post-list"
+          aria-labelledby="stock-search-post-title" />
+      </div>
+      <button class="btn btn-primary stock-search-btn" type="submit">차트 분석</button>
+    </div>
+    <ul class="stock-search-list" id="stock-search-post-list" role="listbox" aria-label="종목 검색 결과" hidden></ul>
+  </form>
+  <p class="stock-search-hint">결과를 고르거나 Enter를 누르면 moneycalai.com 차트분석기 새 탭에서 열립니다. 종목명·초성(예: ㅅㅅㅈㅈ → 삼성전자)·6자리 코드 모두 검색됩니다.</p>
+</div>
+
+    </aside>
     <aside class="cta-moneycal" aria-label="MoneyCal AI 안내">
   <div class="cta-copy">
     <p class="cta-eyebrow">MoneyCal AI</p>
@@ -249,6 +276,7 @@
     </div>
     <div class="footer-links">
       <a href="/posts/">종목 분석</a>
+      <a href="/paper-trading/">모의매매 성적표</a>
       <a href="/about/">블로그 소개</a>
       <a href="/rss.xml">RSS</a>
       <a href="https://moneycalai.com" target="_blank" rel="noopener">MoneyCal AI</a>
@@ -264,5 +292,6 @@
 </footer>
 
     <script src="/static/js/main.js?v=3" defer></script>
+    <script src="/static/js/stock-search.js?v=1" defer></script>
   </body>
 </html>

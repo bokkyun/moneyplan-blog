@@ -44,7 +44,7 @@
       crossorigin
       href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"
     />
-    <link rel="stylesheet" href="/static/css/style.css?v=8" />
+    <link rel="stylesheet" href="/static/css/style.css?v=9" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-GJLX6Z71DE"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -87,7 +87,7 @@
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
       <span class="nav-toggle-bar"></span><span class="sr-only">메뉴</span>
     </button>
-    <nav class="site-nav" id="site-nav"><a href="/">홈</a><a href="/posts/" class="active">종목 분석</a><a href="/about/">블로그 소개</a></nav>
+    <nav class="site-nav" id="site-nav"><a href="/">홈</a><a href="/posts/" class="active">종목 분석</a><a href="/paper-trading/">모의매매 성적표</a><a href="/about/">블로그 소개</a></nav>
   </div>
   <div class="search-panel" id="search-panel">
     <div class="wrap">
@@ -192,6 +192,33 @@
 <blockquote>
 <p>이 글은 정보 제공 목적이며 투자 권유가 아닙니다. 수치는 하이브 2026년 3분기 잠정실적 공시(2026-11-03)와 분기보고서·사업보고서, 하이브 IR 자료, 네이버금융 시세·밸류에이션(2026-12-15 11시 40분 장중)을 기준으로 정리했습니다. BTS 투어 일정과 티켓 매출은 빅히트뮤직 발표(2026-12-14)와 언론 보도(연합뉴스·매일경제·한국경제·딜사이트, 2026년 11~12월), 증권사 전망은 LS증권·SK증권·DS투자증권 리포트(2026-12-09~15)로 확인했습니다. 투자 판단과 책임은 투자자 본인에게 있습니다.</p>
 </blockquote><section class="faq"><h2 id="faq">자주 묻는 질문</h2><details class="faq-item"><summary>하이브 2026년 3분기 실적은 얼마인가요?</summary><p>연결 기준 매출 1조 5,257억 원, 영업이익 1,885억 원, 당기순이익 113억 원입니다. 매출은 전년 동기보다 109.8% 늘었고 영업이익은 422억 원 적자에서 흑자로 돌아섰습니다. 매출과 영업이익 모두 분기 기준 최대입니다.</p></details><details class="faq-item"><summary>하이브 주가가 12월 14일 오른 이유는 무엇인가요?</summary><p>BTS 월드투어 '아리랑'의 티켓 매출이 1조 원을 넘었다는 소식과 함께, 2027년 3~4월 삿포로·도쿄에서 9회 추가 공연을 열어 투어 전체 일정을 35개 도시 97회로 마무리한다는 발표가 나온 날이었습니다. 하이브는 12월 14일 8.2% 오른 191,100원에 마감했습니다.</p></details><details class="faq-item"><summary>하이브 부채비율은 얼마인가요?</summary><p>2026년 9월 말 연결 부채비율 63.1%, 당좌비율 174.8%입니다. 2025년 말 54.5%에서 조금 올라갔지만 100%를 넘지 않습니다.</p></details><details class="faq-item"><summary>하이브 PER은 얼마인가요?</summary><p>최근 1년 이익(EPS -7,655원)이 적자여서 PER을 계산할 수 없습니다. BPS 76,033원 기준 PBR은 2.44배이고, 2026년 이익 컨센서스(EPS 1,042원)로 본 추정 PER은 178.2배입니다.</p></details><details class="faq-item"><summary>하이브 2027년 실적 전망은?</summary><p>BTS 아리랑 투어가 2027년 4월 28일 도쿄 공연으로 끝나기 때문에 내년 하반기부터는 투어 역기저가 생깁니다. SK증권은 2027년 엔터 4사 합산 매출이 6.5% 줄고 영업이익은 29% 늘 것으로 봤고, LS증권은 영업이익 8,458억 원(+25.3%)을 전망하며 코르티스·캣츠아이 같은 저연차 IP의 기여를 강조했습니다.</p></details><details class="faq-item"><summary>하이브는 배당을 주나요?</summary><p>2025년 결산 배당은 주당 500원입니다. 12월 15일 장중 185,600원 기준 시가배당률은 0.26%입니다.</p></details></section></div>
+    <aside class="chart-tool-box" aria-label="내 종목 차트분석기">
+      <div class="stock-search" data-stock-search data-endpoint="/static/krx_stocks.json" data-tool-url="https://moneycalai.com/chart-tool">
+  <div class="stock-search-head">
+    <h2 class="stock-search-title" id="stock-search-post-title"><span class="stock-search-mark" aria-hidden="true">📈</span>내 종목 차트분석기</h2>
+    <p class="stock-search-desc">궁금한 종목을 검색하면 머니캘 차트분석기에서 추세 채널·BOS·Entry Long·손익비를 바로 확인할 수 있습니다.</p>
+  </div>
+  <form class="stock-search-form" role="search" autocomplete="off" novalidate>
+    <label class="sr-only" for="stock-search-post">종목명 또는 6자리 종목코드</label>
+    <div class="stock-search-field">
+      <div class="stock-search-inputwrap">
+        <svg class="stock-search-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+          <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <path d="M12.8 12.8 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <input class="stock-search-input" id="stock-search-post" type="text" inputmode="search" enterkeyhint="search"
+          placeholder="종목명 또는 6자리 코드 (예: 삼성전자, 005930)" autocomplete="off" autocapitalize="off" spellcheck="false"
+          role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="stock-search-post-list"
+          aria-labelledby="stock-search-post-title" />
+      </div>
+      <button class="btn btn-primary stock-search-btn" type="submit">차트 분석</button>
+    </div>
+    <ul class="stock-search-list" id="stock-search-post-list" role="listbox" aria-label="종목 검색 결과" hidden></ul>
+  </form>
+  <p class="stock-search-hint">결과를 고르거나 Enter를 누르면 moneycalai.com 차트분석기 새 탭에서 열립니다. 종목명·초성(예: ㅅㅅㅈㅈ → 삼성전자)·6자리 코드 모두 검색됩니다.</p>
+</div>
+
+    </aside>
     <aside class="cta-moneycal" aria-label="MoneyCal AI 안내">
   <div class="cta-copy">
     <p class="cta-eyebrow">MoneyCal AI</p>
@@ -267,6 +294,7 @@
     </div>
     <div class="footer-links">
       <a href="/posts/">종목 분석</a>
+      <a href="/paper-trading/">모의매매 성적표</a>
       <a href="/about/">블로그 소개</a>
       <a href="/rss.xml">RSS</a>
       <a href="https://moneycalai.com" target="_blank" rel="noopener">MoneyCal AI</a>
@@ -282,5 +310,6 @@
 </footer>
 
     <script src="/static/js/main.js?v=3" defer></script>
+    <script src="/static/js/stock-search.js?v=1" defer></script>
   </body>
 </html>

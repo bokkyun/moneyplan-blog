@@ -1001,3 +1001,156 @@ p { margin: 0; }
   .comment-submit { width: 100%; }
   .comment-status { min-height: 1em; }
 }
+
+/* ------------------------------------------------- 내 종목 차트분석기 검색바 */
+.stock-band {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 26px 0 24px;
+}
+.stock-search { position: relative; }
+.stock-search-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px;
+  margin-bottom: 12px;
+}
+.stock-search-title {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin: 0; font-size: 18px; font-weight: 800;
+  letter-spacing: -0.03em; color: var(--text);
+}
+.stock-search-mark { font-size: 16px; line-height: 1; }
+.stock-search-desc {
+  margin: 0; font-size: 13px; line-height: 1.6; color: var(--muted);
+}
+.stock-search-form { position: relative; margin: 0; }
+.stock-search-field { display: flex; align-items: stretch; gap: 10px; }
+.stock-search-inputwrap { position: relative; flex: 1 1 auto; min-width: 0; }
+.stock-search-icon {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  width: 18px; height: 18px; color: var(--muted); pointer-events: none;
+}
+.stock-search-input {
+  width: 100%; height: 50px; padding: 0 16px 0 42px;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+  background: var(--bg); color: var(--text);
+  font: inherit; font-size: 16px; font-weight: 600; letter-spacing: -0.01em;
+}
+.stock-search-input::placeholder { color: var(--muted); font-weight: 500; }
+.stock-search-input:focus {
+  outline: none; border-color: var(--accent); background: #fff;
+  box-shadow: 0 0 0 3px #dde8e3;
+}
+.stock-search-btn {
+  flex: none; min-height: 50px; height: 50px; padding: 0 22px;
+  white-space: nowrap;
+}
+.stock-search-list {
+  position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 6px);
+  margin: 0; padding: 4px 0; list-style: none;
+  max-height: 330px; overflow-y: auto;
+  background: #fff; border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 16px 32px -18px rgba(22, 56, 45, 0.45);
+}
+.stock-search-list[hidden] { display: none; }
+.stock-search-list li { margin: 0; padding: 0; }
+.stock-result {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 14px; color: var(--text); cursor: pointer;
+  border-bottom: 1px solid var(--border);
+}
+.stock-search-list li:last-child .stock-result { border-bottom: 0; }
+.stock-result:hover, .stock-result.is-active {
+  background: var(--bg-soft); text-decoration: none;
+}
+.stock-result.is-active .stock-result-name { color: var(--accent-strong); }
+.stock-result-name {
+  min-width: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.02em;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.stock-result-meta {
+  flex: none; display: inline-flex; align-items: baseline; gap: 8px;
+  font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.stock-result-code { font-weight: 600; }
+.stock-result-market {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.03em; color: var(--accent);
+  border: 1px solid var(--border-strong); border-radius: 2px; padding: 0 5px;
+}
+.stock-search-empty {
+  margin: 0; padding: 12px 14px; font-size: 13.5px; line-height: 1.6; color: var(--muted);
+}
+.stock-search-hint {
+  margin: 9px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--muted);
+}
+
+/* 개별 글 하단 차트분석기 안내 박스 */
+.chart-tool-box {
+  margin: 44px 0 8px; padding: 24px 26px 22px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-top: 2px solid var(--accent); border-radius: var(--radius-sm);
+}
+
+/* --------------------------------------- 모의매매 성적표 (/paper-trading/) */
+.prose .pt-meta {
+  margin: 0 0 20px; padding: 15px 18px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-left: 3px solid var(--accent); border-radius: var(--radius-sm);
+}
+.prose .pt-asof { font-size: 14px; line-height: 1.65; color: var(--text-soft); }
+.prose .pt-asof strong { color: var(--text); }
+.prose .pt-disclaimer { margin-top: 5px; font-size: 13px; line-height: 1.65; color: var(--muted); }
+.prose .pt-cards {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px; margin: 20px 0 0;
+}
+.prose .pt-card {
+  min-width: 0; padding: 16px 18px 15px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-top: 2px solid var(--text); border-radius: 2px;
+}
+.prose .pt-card:nth-child(1),
+.prose .pt-card:nth-child(2) { border-top-color: var(--accent); }
+.prose .pt-card-label {
+  margin: 0; font-size: 12px; font-weight: 750;
+  letter-spacing: 0.03em; color: var(--muted);
+}
+.prose .pt-card-value {
+  margin: 7px 0 0; font-size: clamp(20px, 2.5vw, 25px); font-weight: 800;
+  letter-spacing: -0.035em; line-height: 1.22; color: var(--text);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.prose .pt-card-value .pt-unit { margin-left: 2px; font-size: 0.62em; font-weight: 700; }
+.prose .pt-card-value-stack {
+  display: grid; gap: 2px; font-size: 17px; letter-spacing: -0.02em;
+}
+.prose .pt-card-value.pt-up { color: #c62828; }
+.prose .pt-card-value.pt-down { color: #1565c0; }
+.prose .pt-card-value.pt-flat { color: var(--text); }
+.prose .pt-card-sub {
+  margin: 6px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.prose .pt-note {
+  margin: 12px 0 0; padding: 10px 14px;
+  font-size: 13px; line-height: 1.65; color: var(--muted);
+  background: var(--bg-soft); border-radius: 2px;
+}
+.prose .pt-note strong { color: var(--text); font-weight: 700; }
+
+@media (max-width: 720px) {
+  .stock-band { padding: 20px 0 18px; }
+  .stock-search-field { flex-wrap: wrap; gap: 8px; }
+  .stock-search-inputwrap, .stock-search-btn { flex: 1 1 100%; width: 100%; }
+  .stock-search-input { height: 48px; }
+  .stock-search-btn { min-height: 46px; height: 46px; }
+  .stock-search-list { max-height: 280px; }
+  .chart-tool-box { margin-top: 36px; padding: 20px 18px 18px; }
+  .prose .pt-meta { padding: 13px 14px; }
+  .prose .pt-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .prose .pt-card { padding: 13px 13px 12px; }
+  .prose .pt-card-value { font-size: 20px; }
+  .prose .pt-card-value-stack { font-size: 14.5px; }
+  .prose .pt-card-sub { font-size: 11.5px; }
+  .prose .pt-note { font-size: 12.5px; padding: 10px 12px; }
+}

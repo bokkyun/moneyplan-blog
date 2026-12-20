@@ -802,19 +802,48 @@ class Site:
 
     # -- 공통 조각 ---------------------------------------------------------
     def header(self, active: str = "") -> str:
-        nav = [
-            ("home", "/", "홈"),
-            ("posts", "/posts/", "종목 분석"),
-            ("about", "/about/", "블로그 소개"),
-        ]
-        links = "".join(
-            '<a href="%s"%s>%s</a>' % (href, ' class="active"' if key == active else "", label)
-            for key, href, label in nav
-        )
+        # 상단 메뉴는 site.json 의 nav 로 관리한다(없으면 기본 3개).
+        nav_items = self.site.get("nav") or self.cfg.get("nav")
+        if not isinstance(nav_items, list) or not nav_items:
+            nav_items = [
+                {"key": "home", "href": "/", "label": "홈"},
+                {"key": "posts", "href": "/posts/", "label": "종목 분석"},
+                {"key": "about", "href": "/about/", "label": "블로그 소개"},
+            ]
+        links = []
+        for item in nav_items:
+            if not isinstance(item, dict):
+                continue
+            key = str(item.get("key") or "")
+            href = str(item.get("href") or "")
+            label = str(item.get("label") or "")
+            if not href or not label:
+                continue
+            links.append('<a href="%s"%s>%s</a>' % (
+                esc(href), ' class="active"' if key == active else "", esc(label)))
         return partial("site-header", {
             "site_name": esc(self.site["name"]),
             "site_name_en": esc(self.site.get("name_en", "")),
-            "nav_links": links,
+            "nav_links": "".join(links),
+        })
+
+    def stock_search(self, context: str = "home") -> str:
+        """내 종목 차트분석기 검색바 (홈 히어로 아래 / 개별 글 하단 박스)."""
+        if context == "post":
+            uid = "stock-search-post"
+            desc = "궁금한 종목을 검색하면 머니캘 차트분석기에서 추세 채널·BOS·Entry Long·손익비를 바로 확인할 수 있습니다."
+            hint = "결과를 고르거나 Enter를 누르면 moneycalai.com 차트분석기 새 탭에서 열립니다. 종목명·초성(예: ㅅㅅㅈㅈ → 삼성전자)·6자리 코드 모두 검색됩니다."
+        else:
+            uid = "stock-search-home"
+            desc = "종목명·초성(예: ㅅㅅㅈㅈ → 삼성전자)·6자리 코드로 검색해 머니캘 차트분석기에서 바로 차트를 열어 보세요."
+            hint = "결과를 고르거나 Enter를 누르면 moneycalai.com 차트분석기 새 탭에서 열립니다. 예: 삼성전자, 005930, ㅅㅅㅈㅈ"
+        return partial("stock-search", {
+            "search_id": uid,
+            "search_list_id": uid + "-list",
+            "search_desc": esc(desc),
+            "search_placeholder": "종목명 또는 6자리 코드 (예: 삼성전자, 005930)",
+            "search_button": "차트 분석",
+            "search_hint": esc(hint),
         })
 
     def banner(self) -> str:
@@ -874,7 +903,7 @@ class Site:
             "site_name": esc(self.site["name"]),
             "theme_color": esc(self.site.get("theme_color", "#2a554a")),
             "favicon_href": "/static/img/favicon.svg",
-            "css_href": "/static/css/style.css?v=8",
+            "css_href": "/static/css/style.css?v=9",
             "js_href": "/static/js/main.js?v=3",
             "header": self.header(active),
             "banner_top": self.banner(),
@@ -1071,6 +1100,7 @@ def build(site: Site):
             "site_tagline": esc(site.site.get("tagline", "")),
             "site_description": esc(site.site.get("description", "")),
             "post_count": len(posts),
+            "stock_search_home": site.stock_search("home"),
         },
         title="%s — %s" % (site.site["name"], site.site.get("tagline", "")),
         description=site.site.get("description", ""),
@@ -1161,6 +1191,7 @@ def build(site: Site):
                 "post_toc": toc_html(post["toc"], bool(post["faq"])),
                 "post_body": post["body_html"],
                 "post_faq": faq_html(post["faq"]),
+                "stock_search_post": site.stock_search("post"),
                 "cta_block": site.cta(),
                 "prev_next": ('<nav class="post-nav">%s</nav>' % "".join(prev_next)) if prev_next else "",
                 "related_posts": site.related_section(post),
@@ -1202,9 +1233,11 @@ def build(site: Site):
     ))
 
     # ---- 고정 페이지 -----------------------------------------------------
+    # frontmatter 에 wide: true 가 있으면 넓은(1060px) 페이지 템플릿으로 그린다.
     for page_item in site.pages:
+        page_template = "page-wide.html" if page_item["meta"].get("wide") else "page.html"
         write(out_dir / page_item["slug"] / "index.html", site.page(
-            "page.html",
+            page_template,
             {
                 "page_title": esc(page_item["title"]),
                 "page_body": page_item["body_html"],
@@ -1325,8 +1358,31 @@ def generate_thumbnails(posts: list) -> None:
             print("thumbs: %d개 생성, %d개 유지, %d개 실패" % (made, skipped, failed))
 
 
+def sync_paper_trading() -> None:
+    """scripts/sync_paper_trading.py 로 pages/paper-trading.md 를 실제 state.json 에서 다시 만든다.
+
+    state.json 이 없거나 실패하면 경고만 남기고 기존 페이지를 그대로 빌드한다.
+    """
+    path = ROOT / "scripts" / "sync_paper_trading.py"
+    if not path.exists():
+        return
+    try:
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("sync_paper_trading", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        changed = module.sync()
+    except Exception as exc:  # 성적표 동기화 실패가 블로그 빌드를 막지 않게
+        print("[paper-trading] 경고: 성적표 동기화 실패: %s (기존 페이지 유지)" % exc, file=sys.stderr)
+        return
+    if changed:
+        print("paper-trading: state.json → pages/paper-trading.md 갱신")
+
+
 def main():
     cfg = load_config()
+    sync_paper_trading()
     site = Site(cfg)
     generate_thumbnails(site.published)
     build(site)

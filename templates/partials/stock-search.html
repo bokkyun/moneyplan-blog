@@ -1,0 +1,24 @@
+<div class="stock-search" data-stock-search data-endpoint="/static/krx_stocks.json" data-tool-url="https://moneycalai.com/chart-tool">
+  <div class="stock-search-head">
+    <h2 class="stock-search-title" id="{{search_id}}-title"><span class="stock-search-mark" aria-hidden="true">📈</span>내 종목 차트분석기</h2>
+    <p class="stock-search-desc">{{search_desc}}</p>
+  </div>
+  <form class="stock-search-form" role="search" autocomplete="off" novalidate>
+    <label class="sr-only" for="{{search_id}}">종목명 또는 6자리 종목코드</label>
+    <div class="stock-search-field">
+      <div class="stock-search-inputwrap">
+        <svg class="stock-search-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+          <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <path d="M12.8 12.8 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <input class="stock-search-input" id="{{search_id}}" type="text" inputmode="search" enterkeyhint="search"
+          placeholder="{{search_placeholder}}" autocomplete="off" autocapitalize="off" spellcheck="false"
+          role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="{{search_list_id}}"
+          aria-labelledby="{{search_id}}-title" />
+      </div>
+      <button class="btn btn-primary stock-search-btn" type="submit">{{search_button}}</button>
+    </div>
+    <ul class="stock-search-list" id="{{search_list_id}}" role="listbox" aria-label="종목 검색 결과" hidden></ul>
+  </form>
+  <p class="stock-search-hint">{{search_hint}}</p>
+</div>

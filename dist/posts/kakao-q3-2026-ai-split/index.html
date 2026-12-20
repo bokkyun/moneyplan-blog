@@ -43,7 +43,7 @@
       crossorigin
       href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"
     />
-    <link rel="stylesheet" href="/static/css/style.css?v=8" />
+    <link rel="stylesheet" href="/static/css/style.css?v=9" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-GJLX6Z71DE"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -86,7 +86,7 @@
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
       <span class="nav-toggle-bar"></span><span class="sr-only">메뉴</span>
     </button>
-    <nav class="site-nav" id="site-nav"><a href="/">홈</a><a href="/posts/" class="active">종목 분석</a><a href="/about/">블로그 소개</a></nav>
+    <nav class="site-nav" id="site-nav"><a href="/">홈</a><a href="/posts/" class="active">종목 분석</a><a href="/paper-trading/">모의매매 성적표</a><a href="/about/">블로그 소개</a></nav>
   </div>
   <div class="search-panel" id="search-panel">
     <div class="wrap">
@@ -182,6 +182,33 @@
 <blockquote>
 <p>이 글은 정보 제공 목적이며 투자 권유가 아닙니다. 수치는 카카오 IR 연결재무제표(2025년 연간, 2026년 3분기)와 2026년 3분기 실적발표 자료, 네이버금융 시세·컨센서스(2026-12-11 종가, 19개 기관), 회사 공시(2026-08-21 인적분할 결의, 2026-12-08 정정, 2026-11-23 중재 신청)를 기준으로 정리했습니다. 언론 보도(연합뉴스·전자신문·중앙일보·뉴시스, 2026년 11~12월)로 교차 확인했고, 투자 판단과 책임은 투자자 본인에게 있습니다.</p>
 </blockquote><section class="faq"><h2 id="faq">자주 묻는 질문</h2><details class="faq-item"><summary>카카오 인적분할 일정은 언제인가요?</summary><p>임시주주총회 2027년 2월 12일, 분할기일 3월 1일, 변경·재상장 3월 23일입니다. 12월 8일 일정이 다시 미뤄졌습니다.</p></details><details class="faq-item"><summary>인적분할 후 카카오X와 카카오AI는 무엇을 맡나요?</summary><p>존속회사 카카오X는 테크핀·콘텐츠·모빌리티·투자를, 신설회사 카카오AI는 카카오톡·광고·커머스와 AI를 맡습니다.</p></details><details class="faq-item"><summary>카카오 배당금은 얼마인가요?</summary><p>2025년 결산 배당은 주당 75원(시가배당률 0.1%)입니다. 환원은 자사주 소각 중심이고, 12월 8일 1,500억 원 규모 매입·소각을 마쳤습니다.</p></details><details class="faq-item"><summary>카카오 4분기 실적에서 볼 숫자는 무엇인가요?</summary><p>연간 영업이익 1조 원을 넘으려면 4분기에 2,713억 원 이상을 벌어야 합니다. 네이버금융 컨센서스 기준 4분기 예상치는 2,574억 원입니다.</p></details><details class="faq-item"><summary>카카오 TPG 중재는 무엇인가요?</summary><p>카카오가 카카오모빌리티의 미국 ADR 상장에 반대하자 2대 주주 TPG가 국제상업회의소(ICC)에 낸 중재로, 청구 가치는 약 1조 5,000억 원입니다.</p></details></section></div>
+    <aside class="chart-tool-box" aria-label="내 종목 차트분석기">
+      <div class="stock-search" data-stock-search data-endpoint="/static/krx_stocks.json" data-tool-url="https://moneycalai.com/chart-tool">
+  <div class="stock-search-head">
+    <h2 class="stock-search-title" id="stock-search-post-title"><span class="stock-search-mark" aria-hidden="true">📈</span>내 종목 차트분석기</h2>
+    <p class="stock-search-desc">궁금한 종목을 검색하면 머니캘 차트분석기에서 추세 채널·BOS·Entry Long·손익비를 바로 확인할 수 있습니다.</p>
+  </div>
+  <form class="stock-search-form" role="search" autocomplete="off" novalidate>
+    <label class="sr-only" for="stock-search-post">종목명 또는 6자리 종목코드</label>
+    <div class="stock-search-field">
+      <div class="stock-search-inputwrap">
+        <svg class="stock-search-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+          <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <path d="M12.8 12.8 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <input class="stock-search-input" id="stock-search-post" type="text" inputmode="search" enterkeyhint="search"
+          placeholder="종목명 또는 6자리 코드 (예: 삼성전자, 005930)" autocomplete="off" autocapitalize="off" spellcheck="false"
+          role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="stock-search-post-list"
+          aria-labelledby="stock-search-post-title" />
+      </div>
+      <button class="btn btn-primary stock-search-btn" type="submit">차트 분석</button>
+    </div>
+    <ul class="stock-search-list" id="stock-search-post-list" role="listbox" aria-label="종목 검색 결과" hidden></ul>
+  </form>
+  <p class="stock-search-hint">결과를 고르거나 Enter를 누르면 moneycalai.com 차트분석기 새 탭에서 열립니다. 종목명·초성(예: ㅅㅅㅈㅈ → 삼성전자)·6자리 코드 모두 검색됩니다.</p>
+</div>
+
+    </aside>
     <aside class="cta-moneycal" aria-label="MoneyCal AI 안내">
   <div class="cta-copy">
     <p class="cta-eyebrow">MoneyCal AI</p>
@@ -257,6 +284,7 @@
     </div>
     <div class="footer-links">
       <a href="/posts/">종목 분석</a>
+      <a href="/paper-trading/">모의매매 성적표</a>
       <a href="/about/">블로그 소개</a>
       <a href="/rss.xml">RSS</a>
       <a href="https://moneycalai.com" target="_blank" rel="noopener">MoneyCal AI</a>
@@ -272,5 +300,6 @@
 </footer>
 
     <script src="/static/js/main.js?v=3" defer></script>
+    <script src="/static/js/stock-search.js?v=1" defer></script>
   </body>
 </html>

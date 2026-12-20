@@ -35,7 +35,7 @@
       crossorigin
       href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"
     />
-    <link rel="stylesheet" href="/static/css/style.css?v=8" />
+    <link rel="stylesheet" href="/static/css/style.css?v=9" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-GJLX6Z71DE"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -78,7 +78,7 @@
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
       <span class="nav-toggle-bar"></span><span class="sr-only">메뉴</span>
     </button>
-    <nav class="site-nav" id="site-nav"><a href="/" class="active">홈</a><a href="/posts/">종목 분석</a><a href="/about/">블로그 소개</a></nav>
+    <nav class="site-nav" id="site-nav"><a href="/" class="active">홈</a><a href="/posts/">종목 분석</a><a href="/paper-trading/">모의매매 성적표</a><a href="/about/">블로그 소개</a></nav>
   </div>
   <div class="search-panel" id="search-panel">
     <div class="wrap">
@@ -104,6 +104,36 @@
       <li><strong>매출·산업</strong> 성장률 확인</li>
       <li><strong>부채비율 100% 이하</strong></li>
     </ul>
+  </div>
+</section>
+
+<section class="stock-band" aria-label="내 종목 차트분석기">
+  <div class="wrap">
+    <div class="stock-search" data-stock-search data-endpoint="/static/krx_stocks.json" data-tool-url="https://moneycalai.com/chart-tool">
+  <div class="stock-search-head">
+    <h2 class="stock-search-title" id="stock-search-home-title"><span class="stock-search-mark" aria-hidden="true">📈</span>내 종목 차트분석기</h2>
+    <p class="stock-search-desc">종목명·초성(예: ㅅㅅㅈㅈ → 삼성전자)·6자리 코드로 검색해 머니캘 차트분석기에서 바로 차트를 열어 보세요.</p>
+  </div>
+  <form class="stock-search-form" role="search" autocomplete="off" novalidate>
+    <label class="sr-only" for="stock-search-home">종목명 또는 6자리 종목코드</label>
+    <div class="stock-search-field">
+      <div class="stock-search-inputwrap">
+        <svg class="stock-search-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+          <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <path d="M12.8 12.8 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <input class="stock-search-input" id="stock-search-home" type="text" inputmode="search" enterkeyhint="search"
+          placeholder="종목명 또는 6자리 코드 (예: 삼성전자, 005930)" autocomplete="off" autocapitalize="off" spellcheck="false"
+          role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="stock-search-home-list"
+          aria-labelledby="stock-search-home-title" />
+      </div>
+      <button class="btn btn-primary stock-search-btn" type="submit">차트 분석</button>
+    </div>
+    <ul class="stock-search-list" id="stock-search-home-list" role="listbox" aria-label="종목 검색 결과" hidden></ul>
+  </form>
+  <p class="stock-search-hint">결과를 고르거나 Enter를 누르면 moneycalai.com 차트분석기 새 탭에서 열립니다. 예: 삼성전자, 005930, ㅅㅅㅈㅈ</p>
+</div>
+
   </div>
 </section>
 
@@ -248,6 +278,7 @@
     </div>
     <div class="footer-links">
       <a href="/posts/">종목 분석</a>
+      <a href="/paper-trading/">모의매매 성적표</a>
       <a href="/about/">블로그 소개</a>
       <a href="/rss.xml">RSS</a>
       <a href="https://moneycalai.com" target="_blank" rel="noopener">MoneyCal AI</a>
@@ -263,5 +294,6 @@
 </footer>
 
     <script src="/static/js/main.js?v=3" defer></script>
+    <script src="/static/js/stock-search.js?v=1" defer></script>
   </body>
 </html>
