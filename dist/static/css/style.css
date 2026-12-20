@@ -1124,6 +1124,10 @@ p { margin: 0; }
 .prose .pt-card-value-stack {
   display: grid; gap: 2px; font-size: 17px; letter-spacing: -0.02em;
 }
+.prose .pt-card-value .pt-stack {
+  display: grid; gap: 2px;
+}
+.prose .pt-card-value .pt-stack > span { display: block; }
 .prose .pt-card-value.pt-up { color: #c62828; }
 .prose .pt-card-value.pt-down { color: #1565c0; }
 .prose .pt-card-value.pt-flat { color: var(--text); }
