@@ -20,11 +20,11 @@ updated: 2026-12-26
 draft: false
 ---
 
-<video controls playsinline preload="metadata" poster="/static/img/posts/2026-12-23-geumhwa-psc-2026-q3-nuclear-maintenance-dividend-unified-v2-poster.png" style="display:block;width:100%;max-width:420px;margin:0 auto;border-radius:14px;border:1px solid #dde8e3;background:#0c1110;">
-  <source src="/static/img/posts/2026-12-23-geumhwa-psc-2026-q3-nuclear-maintenance-dividend-unified-v2.mp4" type="video/mp4" />
+<video controls playsinline preload="metadata" poster="/static/img/posts/2026-12-23-geumhwa-psc-2026-q3-nuclear-maintenance-dividend-unified-v3.1-poster.png" style="display:block;width:100%;max-width:420px;margin:0 auto;border-radius:14px;border:1px solid #dde8e3;background:#0c1110;">
+  <source src="/static/img/posts/2026-12-23-geumhwa-psc-2026-q3-nuclear-maintenance-dividend-unified-v3.1.mp4" type="video/mp4" />
 </video>
 
-<p style="margin:0.5rem 0 0;text-align:center;font-size:0.88rem;color:#5a6b64;line-height:1.55;">▲ 금화피에스시(036190) 통합 정리 영상(56초, 소리 포함) · 12월 24일 종가 기준<br />12/23 돌파 신호 7건 → 실적·배당 → 눌림목·손절·목표가 순서로 정리했습니다. ▶ 재생 버튼을 눌러 보세요.</p>
+<p style="margin:0.5rem 0 0;text-align:center;font-size:0.88rem;color:#5a6b64;line-height:1.55;">▲ 금화피에스시(036190) 통합 정리 영상(63초, 소리 포함) · 12월 24일 종가 기준<br />12/23 돌파 신호 7건 → 실적·배당 → 눌림목·손절·목표가 순서로 정리했습니다. ▶ 재생 버튼을 눌러 보세요.</p>
 
 <div style="margin:1.4rem 0 1.8rem;padding:16px 18px 14px;border:1px solid #cfe3d9;border-left:5px solid #2a554a;border-radius:12px;background:#f3f9f6;">
 <p style="margin:0 0 10px;font-size:1.02rem;font-weight:800;color:#1f4238;">📌 12월 24일 종가 기준 업데이트</p>
