@@ -20,11 +20,17 @@ updated: 2026-12-26
 draft: false
 ---
 
-<video controls playsinline preload="metadata" poster="/static/img/posts/2026-12-23-geumhwa-psc-2026-q3-nuclear-maintenance-dividend-unified-v3.1-poster.png" style="display:block;width:100%;max-width:420px;margin:0 auto;border-radius:14px;border:1px solid #dde8e3;background:#0c1110;">
-  <source src="/static/img/posts/2026-12-23-geumhwa-psc-2026-q3-nuclear-maintenance-dividend-unified-v3.1.mp4" type="video/mp4" />
-</video>
+<div class="yt-lite-wrap" style="max-width:420px;margin:0 auto;">
+<button type="button" class="yt-lite" data-yt="S5f6y_GvYT0" aria-label="금화피에스시(036190) 통합 정리 영상 유튜브에서 재생" style="position:relative;display:block;width:100%;aspect-ratio:4 / 5;padding:0;border:1px solid #dde8e3;border-radius:14px;overflow:hidden;background:#0c1110;cursor:pointer;">
+<img src="/static/img/posts/2026-12-23-geumhwa-psc-2026-q3-nuclear-maintenance-dividend-unified-v3.1-thumb.jpg" alt="금화피에스시(036190) 통합 정리 영상 썸네일 — 거래량 2.90배 폭발, MACD·20일선 돌파, 상승 전환 신호 7개" width="720" height="900" loading="lazy" decoding="async" style="display:block;width:100%;height:100%;object-fit:cover;border:0;border-radius:0;" />
+<span aria-hidden="true" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:72px;height:72px;border-radius:50%;background:rgba(0,0,0,0.62);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(0,0,0,0.35);"><svg width="34" height="34" viewBox="0 0 24 24" fill="#ffffff"><path d="M8 5v14l11-7z"/></svg></span>
+</button>
+</div>
+<script>
+document.querySelectorAll('button.yt-lite').forEach(function(b){b.addEventListener('click',function(){var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+b.dataset.yt+'?autoplay=1&rel=0';f.title=b.getAttribute('aria-label')||'YouTube 영상';f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';f.allowFullscreen=true;f.style.cssText='display:block;width:100%;aspect-ratio:4 / 5;border:1px solid #dde8e3;border-radius:14px;background:#0c1110;';b.parentNode.replaceChild(f,b);});});
+</script>
 
-<p style="margin:0.5rem 0 0;text-align:center;font-size:0.88rem;color:#5a6b64;line-height:1.55;">▲ 금화피에스시(036190) 통합 정리 영상(63초, 소리 포함) · 12월 24일 종가 기준<br />12/23 돌파 신호 7건 → 실적·배당 → 눌림목·손절·목표가 순서로 정리했습니다. ▶ 재생 버튼을 눌러 보세요.</p>
+<p style="margin:0.5rem 0 0;text-align:center;font-size:0.88rem;color:#5a6b64;line-height:1.55;">▲ 금화피에스시(036190) 통합 정리 영상(63초, 소리 포함) · 12월 24일 종가 기준<br />12/23 돌파 신호 7건 → 실적·배당 → 눌림목·손절·목표가 순서로 정리했습니다. ▶ 썸네일을 누르면 이 자리에서 바로 재생됩니다. · <a href="https://www.youtube.com/shorts/S5f6y_GvYT0" target="_blank" rel="noopener">YouTube에서 바로 보기 ↗</a></p>
 
 <div style="margin:1.4rem 0 1.8rem;padding:16px 18px 14px;border:1px solid #cfe3d9;border-left:5px solid #2a554a;border-radius:12px;background:#f3f9f6;">
 <p style="margin:0 0 10px;font-size:1.02rem;font-weight:800;color:#1f4238;">📌 12월 24일 종가 기준 업데이트</p>
