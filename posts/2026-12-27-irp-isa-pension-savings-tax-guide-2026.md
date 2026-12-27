@@ -233,20 +233,3 @@ ISA 계약기간이 끝난 뒤 잔액을 **만기일부터 60일 이내**에 연
 세금은 결국 **내가 언제 얼마를 넣고, 언제 결제했는지**로 갈립니다. 내 소득과 지출이 궁금하면 [2026년 귀속 연말정산 계산기](https://mortgage-loan.uk/year-end-tax/)에서 먼저 확인해 보세요.
 
 > 이 글은 일반 정보 제공 목적이며 투자 권유나 세무 상담이 아닙니다. 수치는 2026년 12월 27일 기준 시행 법령·국세청 안내·증권사 공지를 토대로 했습니다. 개인별 세무 신고는 국세청 홈택스와 세무 전문가를 기준으로 확인하세요.
-
-## 참고 자료
-
-- 국가법령정보센터, 소득세법 제59조의3(연금계좌세액공제, 시행 2026. 1. 1. / 2027. 1. 1. 개정): https://www.law.go.kr/LSW/lsLinkProc.do?joNo=005903&lsNm=%EC%86%8C%EB%93%9D%EC%84%B8%EB%B2%95&mode=11
-- 국가법령정보센터, 조세특례제한법 제91조의18(개인종합자산관리계좌): https://www.law.go.kr/LSW/lsLinkProc.do?efYd=20270101&joNo=009118&lsNm=%EC%A1%B0%EC%84%B8%ED%8A%B9%EB%A1%80%EC%A0%9C%ED%95%9C%EB%B2%95&mode=11
-- 국가법령정보센터, 조세특례제한법 제91조의29(생산적금융 ISA, 2027. 1. 1. 시행): https://law.go.kr/LSW/lsLinkProc.do?efYd=20270101&joNo=009129&lsNm=%EC%A1%B0%EC%84%B8%ED%8A%B9%EB%A1%80%EC%A0%9C%ED%95%9C%EB%B2%95&mode=11
-- 국가법령정보센터, 조세특례제한법 제91조의26(국내시장복귀계좌): https://www.law.go.kr/LSW/lsLinkCommonInfo.do?lsJoLnkSeq=1033071489
-- 국세청, 연금소득(연금계좌 원천징수세율): https://nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7888&mi=6452
-- 국세청, 2026년 신고안내 해외주식과 세금: https://www.nts.go.kr/comm/nttFileDownload.do?fileKey=7199df9ed3ecaf4c706b8b55367b1e53
-- 국세청 보도참고자료, 고배당기업 배당 분리과세(2026-03-09): https://www.nts.go.kr/comm/nttFileDownload.do?fileKey=360693955ccf7fb292a2bcc044943fe7
-- 토스증권, 2026년도 귀속 해외주식 양도소득세 최종 매매일 안내(2026-12-09): https://p.tossinvest.com/ko/post?category=52&id=26914&type=notice
-- 키움증권, 2026년도 귀속 해외주식 양도소득세 최종 매매일 안내(2026-12-07): https://bbn.kiwoom.com/m/bbs/VBbsNoticeNWGGZDetailView?orgScrnTp=NWGGZ&seqid=716
-- 동아일보, 연금계좌 연말정산서 세액공제 받으려면 31일까지 입금해야(2026-12-14): https://www.donga.com/news/Economy/article/all/20261214/135198560/1
-- 서울신문, 닷새 6800억 몰린 IRP…연말 '절세' 골든타임(2026-12-21): https://www.seoul.co.kr/news/economy/2026/12/22/20261222031005
-- 머니투데이, 대신증권 ISA 만기자금 연금 전환 이벤트(2026-06-05): https://www.mt.co.kr/stock/2026/06/05/2026060514330313891
-- 회계법인 지평 부산지사, 2027년 소득세법 개정 — 청년 퇴직연금 15%: https://antif.co.kr/tax-changes/2027/income
-- 택스넷, 2026 연말정산 주요 업무 일정(2026-12-14): https://www.taxnet.co.kr/contents/practicecommentary/practicecommentary-detail?id=14257&practiceCode=PG0020
