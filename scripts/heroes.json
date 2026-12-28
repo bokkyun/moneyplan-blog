@@ -1,0 +1,7 @@
+{
+ "2026-12-26-celltrion-2026-q3-record-op-fx-loss": {"name":"셀트리온","code":"068270","badge":"12/24 기준","fact":"영업이익 최대 · 순이익 -76%","day":"12/24 종가","price":212000,"breakout":227000,"bword":"아직 못 넘은 선","lo":205000,"hi":215500,"stop":201260,"sword":"손절 기준","zone":"관심 구간 (돌파 전)","note":"돌파 전이라 진입 신호는 아님"},
+ "2026-12-26-celltrion-pharm-2026-q3-record-profit-pfs": {"name":"셀트리온제약","code":"068760","badge":"12/24 기준","fact":"3분기 영업이익 최대 · PER 37배","day":"12/24 종가","price":41000,"breakout":42650,"bword":"아직 못 넘은 선","lo":40050,"hi":41252,"stop":39365,"sword":"손절 기준","zone":"관심 구간 (돌파 전)","note":"돌파 전이라 진입 신호는 아님"},
+ "2026-12-25-whanin-pharm-2026-cns-profit-rebound-low-pbr": {"name":"환인제약","code":"016580","badge":"12/24 기준","fact":"PBR 0.48배 · 차입금 0원","day":"12/24 종가","price":11370,"breakout":11020,"bword":"돌파선","lo":10480,"hi":10990,"stop":10340,"sword":"손절","zone":"저항선 돌파 후 눌림목","note":"기준 진입 10,735원 · 목표 11,752~11,894원"},
+ "2026-12-24-sempio-2026-merger-buyback-low-pbr": {"name":"샘표","code":"007540","badge":"12/24 기준","fact":"PBR 0.43배 · 자사주 30% 소각","day":"12/24 장중","price":47600,"breakout":46450,"bword":"돌파선","lo":41600,"hi":43850,"stop":40922,"sword":"손절","zone":"저항선 돌파 후 눌림목","note":"기준 진입 42,725원 · 목표 63,733~66,204원"},
+ "2026-12-23-geumhwa-psc-2026-q3-nuclear-maintenance-dividend": {"name":"금화피에스시","code":"036190","badge":"12/24 기준","fact":"3분기 영업이익 3배 · 배당 4.56%","day":"12/24 종가","price":35100,"breakout":34000,"bword":"돌파선","lo":31950,"hi":33550,"stop":31073,"sword":"손절","zone":"저항선 돌파 후 눌림목","note":"기준 진입 32,750원 · 1차 목표 42,126원"}
+}

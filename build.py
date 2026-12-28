@@ -658,6 +658,7 @@ def collect(kind: str) -> list:
             "summary": _as_list(meta.get("summary")),
             "anchors": parse_anchors(meta.get("anchors")),
             "hook": str(meta.get("hook") or "").strip(),
+            "easy": parse_anchors(meta.get("easy")),
             "thumb_alt": str(meta.get("thumb_alt") or "").strip(),
             "faq": parse_faq(meta.get("faq")),
             "toc": re.findall(r'<h2 id="(sec-\d+)">(.*?)</h2>', body_html),
@@ -712,6 +713,20 @@ def summary_html(items: list, anchors: list | None = None) -> str:
             '<p class="tldr-title">3줄 요약</p><ul>%s</ul>%s</section>' % (lis, links))
 
 
+def easy_html(items: list, anchors: list | None = None) -> str:
+    """히어로 바로 아래 '쉽게 보기' 카드. frontmatter easy: '질문 :: 답' 목록."""
+    if not items:
+        return ""
+    rows = "".join('<div class="easy-item"><p class="easy-q">%s</p><p class="easy-a">%s</p></div>'
+                   % (inline(q), inline(a)) for q, a in items)
+    links = "".join('<a class="tldr-link" href="%s">%s</a>' % (esc(href), esc(label))
+                    for label, href in (anchors or []))
+    if links:
+        links = '<div class="tldr-links">%s</div>' % links
+    return ('<section class="easy" aria-label="쉽게 보기"><p class="easy-title">30초 쉽게 보기</p>'
+            '%s%s</section>' % (rows, links))
+
+
 def hero_html(meta: dict, thumb: str | None) -> str:
     """글 맨 위 쇼츠식 훅 + 지시봉 차트 컷. frontmatter hook 이 있을 때만."""
     hook = str(meta.get("hook") or "").strip()
@@ -728,15 +743,15 @@ def hero_html(meta: dict, thumb: str | None) -> str:
             '<p class="post-hero-hook">%s</p>%s</section>' % (inline(hook), figure))
 
 
-def toc_html(toc: list, has_faq: bool) -> str:
+def toc_html(toc: list, has_faq: bool, opened: bool = True) -> str:
     entries = list(toc)
     if has_faq:
         entries.append(("faq", "자주 묻는 질문"))
     if len(entries) < 3:
         return ""
     lis = "".join('<li><a href="#%s">%s</a></li>' % (anchor, label) for anchor, label in entries)
-    return ('<details class="toc" open><summary>목차</summary>'
-            '<nav aria-label="목차"><ol>%s</ol></nav></details>' % lis)
+    return ('<details class="toc"%s><summary>목차</summary>'
+            '<nav aria-label="목차"><ol>%s</ol></nav></details>' % (" open" if opened else "", lis))
 
 
 def faq_html(pairs: list) -> str:
@@ -940,7 +955,7 @@ class Site:
             "site_name": esc(self.site["name"]),
             "theme_color": esc(self.site.get("theme_color", "#2a554a")),
             "favicon_href": "/static/img/favicon.svg",
-            "css_href": "/static/css/style.css?v=11",
+            "css_href": "/static/css/style.css?v=12",
             "js_href": "/static/js/main.js?v=3",
             "header": self.header(active),
             "banner_top": self.banner(),
@@ -1170,6 +1185,7 @@ def build(site: Site):
         modified = iso_date(post["updated"] or post["date"])
         post_tags = _as_list(post["tags"])
         hero = hero_html(post["meta"], thumb)
+        easy = easy_html(post.get("easy"), post.get("anchors"))
         if hero:
             # 히어로 글이면 훅·차트 컷을 제목 바로 아래 두고, 설명·태그는 3줄 요약 뒤로 내린다.
             post_hero = hero
@@ -1183,6 +1199,16 @@ def build(site: Site):
                                % (esc(post["description"]), tag_list(post["tags"])))
             post_after_summary = ""
             post_class = "post"
+        post_body = post["body_html"]
+        post_summary = summary_html(post["summary"], None if easy else post.get("anchors"))
+        if easy:
+            # 쉬운 글 → 차트 → (숫자 요약) → 실적 → 깊은 자료. 설명·태그는 글 끝으로 보낸다.
+            cut = post_body.find('<p class="level">', post_body.find('<p class="level">') + 1)
+            if cut > 0:
+                post_body = post_body[:cut] + post_summary + post_body[cut:]
+                post_summary = ""
+            post_body += post_after_summary
+            post_after_summary = ""
         article_ld = {
             "@context": "https://schema.org",
             "@type": "BlogPosting",
@@ -1247,9 +1273,10 @@ def build(site: Site):
                 "post_hero": post_hero,
                 "post_lede_block": post_lede_block,
                 "post_after_summary": post_after_summary,
-                "post_summary": summary_html(post["summary"], post.get("anchors")),
-                "post_toc": toc_html(post["toc"], bool(post["faq"])),
-                "post_body": post["body_html"],
+                "post_easy": easy,
+                "post_summary": post_summary,
+                "post_toc": toc_html(post["toc"], bool(post["faq"]), opened=not easy),
+                "post_body": post_body,
                 "post_faq": faq_html(post["faq"]),
                 "stock_search_post": site.stock_search("post"),
                 "cta_block": site.cta(),
