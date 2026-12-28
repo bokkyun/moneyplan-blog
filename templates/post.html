@@ -1,4 +1,4 @@
-<article class="post">
+<article class="{{post_class}}">
   <div class="wrap wrap-narrow">
     <nav class="breadcrumb" aria-label="breadcrumb">
       <ol>
@@ -13,10 +13,11 @@
         <span class="post-updated">{{post_updated}}</span>
       </p>
       <h1 class="post-title">{{post_title}}</h1>
-      <p class="post-lede">{{post_description}}</p>
-      {{post_tags}}
+      {{post_hero}}
+      {{post_lede_block}}
     </header>
     {{post_summary}}
+    {{post_after_summary}}
     {{post_toc}}
     <div class="prose">{{post_body}}{{post_faq}}</div>
     <aside class="chart-tool-box" aria-label="내 종목 차트분석기">

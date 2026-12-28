@@ -391,6 +391,11 @@ def generate_all(posts: list, force: bool = False):
         title = str(post.get("title") or "").strip()
         if not slug or not title or post.get("draft"):
             continue
+        # frontmatter `thumb` 으로 직접 만든 대표 이미지가 있으면 자동 썸네일은 건너뛴다.
+        custom = str((post.get("meta") or {}).get("thumb") or "").strip()
+        if custom:
+            skipped += 1
+            continue
         path = thumb_path(slug)
         prev = entries.get(slug) or {}
         fresh = bool(prev.get("title") == title and path.exists()

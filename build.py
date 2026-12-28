@@ -656,6 +656,9 @@ def collect(kind: str) -> list:
             "draft": bool(meta.get("draft")) or path.stem.startswith("draft-"),
             "body_html": body_html,
             "summary": _as_list(meta.get("summary")),
+            "anchors": parse_anchors(meta.get("anchors")),
+            "hook": str(meta.get("hook") or "").strip(),
+            "thumb_alt": str(meta.get("thumb_alt") or "").strip(),
             "faq": parse_faq(meta.get("faq")),
             "toc": re.findall(r'<h2 id="(sec-\d+)">(.*?)</h2>', body_html),
         })
@@ -683,12 +686,46 @@ def parse_faq(value) -> list:
     return pairs
 
 
-def summary_html(items: list) -> str:
-    if not items:
+def parse_anchors(value) -> list:
+    """앵커 버튼 목록 '라벨 :: #sec-3' → [(라벨, href)]"""
+    pairs = []
+    for item in _as_list(value):
+        if "::" not in item:
+            continue
+        label, href = item.split("::", 1)
+        label, href = label.strip(), href.strip()
+        if label and href:
+            pairs.append((label, href))
+    return pairs
+
+
+def summary_html(items: list, anchors: list | None = None) -> str:
+    if not items and not anchors:
         return ""
     lis = "".join("<li>%s</li>" % inline(x) for x in items)
+    links = ""
+    if anchors:
+        links = '<div class="tldr-links">%s</div>' % "".join(
+            '<a class="tldr-link" href="%s">%s</a>' % (esc(href), esc(label))
+            for label, href in anchors)
     return ('<section class="tldr" aria-label="3줄 요약">'
-            '<p class="tldr-title">3줄 요약</p><ul>%s</ul></section>' % lis)
+            '<p class="tldr-title">3줄 요약</p><ul>%s</ul>%s</section>' % (lis, links))
+
+
+def hero_html(meta: dict, thumb: str | None) -> str:
+    """글 맨 위 쇼츠식 훅 + 지시봉 차트 컷. frontmatter hook 이 있을 때만."""
+    hook = str(meta.get("hook") or "").strip()
+    if not hook:
+        return ""
+    figure = ""
+    if thumb:
+        alt = str(meta.get("thumb_alt") or meta.get("title") or "").strip()
+        figure = ('<figure class="post-hero-figure">'
+                  '<img src="%s" alt="%s" width="1200" height="630" '
+                  'fetchpriority="high" decoding="async" /></figure>'
+                  % (esc(thumb), esc(alt)))
+    return ('<section class="post-hero" aria-label="글 상단 핵심 카드">'
+            '<p class="post-hero-hook">%s</p>%s</section>' % (inline(hook), figure))
 
 
 def toc_html(toc: list, has_faq: bool) -> str:
@@ -903,7 +940,7 @@ class Site:
             "site_name": esc(self.site["name"]),
             "theme_color": esc(self.site.get("theme_color", "#2a554a")),
             "favicon_href": "/static/img/favicon.svg",
-            "css_href": "/static/css/style.css?v=10",
+            "css_href": "/static/css/style.css?v=11",
             "js_href": "/static/js/main.js?v=3",
             "header": self.header(active),
             "banner_top": self.banner(),
@@ -916,8 +953,13 @@ class Site:
 
     # -- 썸네일 -----------------------------------------------------------
     @staticmethod
-    def thumb(slug: str) -> str | None:
-        """글 썸네일 경로. 아직 만들어지지 않았으면 None."""
+    def thumb(slug: str, meta: dict | None = None) -> str | None:
+        """글 썸네일 경로. frontmatter `thumb` 이 있으면 그것을 우선한다."""
+        custom = str((meta or {}).get("thumb") or "").strip()
+        if custom:
+            rel = custom.lstrip("/")
+            if (ROOT / rel).exists():
+                return "/" + rel
         rel = "static/img/thumbs/%s.png" % slug
         return ("/" + rel) if (ROOT / rel).exists() else None
 
@@ -931,7 +973,7 @@ class Site:
             if post["tags"]:
                 tags = '<div class="chips">%s</div>' % "".join(
                     '<span class="chip">#%s</span>' % _esc(str(t)) for t in post["tags"][:3])
-            thumb = self.thumb(post["slug"])
+            thumb = self.thumb(post["slug"], post.get("meta"))
             if thumb:
                 thumb_html = (
                     '<div class="post-card-thumb"><img src="%s" alt="%s" '
@@ -999,7 +1041,7 @@ class Site:
             return ""
         cards = []
         for cand in picks:
-            thumb = self.thumb(cand["slug"])
+            thumb = self.thumb(cand["slug"], cand.get("meta"))
             thumb_html = ""
             if thumb:
                 thumb_html = (
@@ -1120,13 +1162,27 @@ def build(site: Site):
         if older:
             prev_next.append('<a class="pn-prev" href="/posts/%s/"><span>이전 글</span><strong>%s</strong></a>'
                              % (older["slug"], esc(older["title"])))
-        thumb = site.thumb(post["slug"])
+        thumb = site.thumb(post["slug"], post.get("meta"))
         og_image = (site.base_url + thumb) if thumb else None
         image_url = og_image or (site.base_url + "/static/img/og-cover.png")
         post_url = site.base_url + "/posts/%s/" % post["slug"]
         published = iso_date(post["date"])
         modified = iso_date(post["updated"] or post["date"])
         post_tags = _as_list(post["tags"])
+        hero = hero_html(post["meta"], thumb)
+        if hero:
+            # 히어로 글이면 훅·차트 컷을 제목 바로 아래 두고, 설명·태그는 3줄 요약 뒤로 내린다.
+            post_hero = hero
+            post_lede_block = ""
+            post_after_summary = ('<div class="post-head-tail"><p class="post-lede">%s</p>%s</div>'
+                                  % (esc(post["description"]), tag_list(post["tags"])))
+            post_class = "post has-hero"
+        else:
+            post_hero = ""
+            post_lede_block = ('<p class="post-lede">%s</p>\n      %s'
+                               % (esc(post["description"]), tag_list(post["tags"])))
+            post_after_summary = ""
+            post_class = "post"
         article_ld = {
             "@context": "https://schema.org",
             "@type": "BlogPosting",
@@ -1181,13 +1237,17 @@ def build(site: Site):
         page_html = site.page(
             "post.html",
             {
+                "post_class": post_class,
                 "post_title": esc(post["title"]),
                 "post_description": esc(post["description"]),
                 "post_date": esc(fmt_date(post["date"])),
                 "post_date_iso": esc(published),
                 "post_updated": ("수정 " + esc(fmt_date(post["updated"]))) if post["updated"] else "",
                 "post_tags": tag_list(post["tags"]),
-                "post_summary": summary_html(post["summary"]),
+                "post_hero": post_hero,
+                "post_lede_block": post_lede_block,
+                "post_after_summary": post_after_summary,
+                "post_summary": summary_html(post["summary"], post.get("anchors")),
                 "post_toc": toc_html(post["toc"], bool(post["faq"])),
                 "post_body": post["body_html"],
                 "post_faq": faq_html(post["faq"]),

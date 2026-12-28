@@ -115,9 +115,11 @@ def main() -> int:
                     problems.append("%s: description %d자 (70~160자 권장)" % (rel, length))
 
         # 글 페이지는 글마다 만든 썸네일을 og:image 로 가져야 한다
+        # (자동 생성 썸네일 /static/img/thumbs/ 또는 frontmatter 로 지정한 /static/img/posts/ 히어로 컷)
         if len(rel.parts) == 3 and rel.parts[0] == "posts":
             og = re.search(r'<meta property="og:image" content="([^"]+)"', text)
-            if not og or "/static/img/thumbs/" not in og.group(1):
+            if not og or ("/static/img/thumbs/" not in og.group(1)
+                          and "/static/img/posts/" not in og.group(1)):
                 problems.append("%s: 글 썸네일(og:image) 없음" % rel)
 
     for name in ("rss.xml", "sitemap.xml"):
