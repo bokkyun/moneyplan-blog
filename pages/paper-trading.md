@@ -2,26 +2,26 @@
 title: 모의매매 성적표
 slug: paper-trading
 date: 2026-12-17
-updated: 2026-12-24
+updated: 2026-12-28
 wide: true
-description: "KIS 매수 시그널 기반 가상 모의매매 추적 기록입니다. 2026-12-24 10:08 기준 총 자산 14,824,960원(누적 -1.17%), 청산 44건 승률 36.4%, 보유 15종목을 정리했습니다. 투자 권유가 아닙니다."
+description: "KIS 매수 시그널 기반 가상 모의매매 추적 기록입니다. 2026-12-28 10:10 기준 총 자산 15,024,465원(누적 +0.16%), 청산 49건 승률 38.8%, 보유 15종목을 정리했습니다. 투자 권유가 아닙니다."
 ---
 
-<div class="pt-meta"><p class="pt-asof">기준일시 <strong>2026-12-24 10:08</strong> · 모의매매 기간 <strong>2026-11-30 ~ 2026-12-24</strong> · 초기 가상 자금 <strong>15,000,000원</strong></p><p class="pt-disclaimer">KIS 매수 시그널 기반 가상 모의매매 추적 기록이며 투자 권유가 아닙니다. 실제 주문은 나가지 않았고 수수료·세금은 반영하지 않았습니다.</p></div>
+<div class="pt-meta"><p class="pt-asof">기준일시 <strong>2026-12-28 10:10</strong> · 모의매매 기간 <strong>2026-11-30 ~ 2026-12-28</strong> · 초기 가상 자금 <strong>15,000,000원</strong></p><p class="pt-disclaimer">KIS 매수 시그널 기반 가상 모의매매 추적 기록이며 투자 권유가 아닙니다. 실제 주문은 나가지 않았고 수수료·세금은 반영하지 않았습니다.</p></div>
 
-<div class="pt-cards" role="list"><div class="pt-card" role="listitem"><p class="pt-card-label">총 자산</p><p class="pt-card-value">14,824,960<span class="pt-unit">원</span></p><p class="pt-card-sub">초기 가상 자금 15,000,000원</p></div><div class="pt-card" role="listitem"><p class="pt-card-label">누적 수익률</p><p class="pt-card-value pt-down">-1.17%</p><p class="pt-card-sub">-175,040원 (초기 자금 대비)</p></div><div class="pt-card" role="listitem"><p class="pt-card-label">현금 / 보유 평가액</p><p class="pt-card-value pt-card-value-stack"><span class="pt-stack"><span>현금 616원</span><span>평가 14,824,344원</span></span></p><p class="pt-card-sub">평가 손익 -95,814원</p></div><div class="pt-card" role="listitem"><p class="pt-card-label">실현 손익</p><p class="pt-card-value pt-down">-79,226원</p><p class="pt-card-sub">청산 44건 합계 · 수수료·세금 미반영</p></div><div class="pt-card" role="listitem"><p class="pt-card-label">청산 승률</p><p class="pt-card-value">36.4%</p><p class="pt-card-sub">청산 44건 · 16승 26패 2본전</p></div><div class="pt-card" role="listitem"><p class="pt-card-label">보유 종목</p><p class="pt-card-value">15종목</p><p class="pt-card-sub">동시 보유 최대 15종목</p></div></div>
+<div class="pt-cards" role="list"><div class="pt-card" role="listitem"><p class="pt-card-label">총 자산</p><p class="pt-card-value">15,024,465<span class="pt-unit">원</span></p><p class="pt-card-sub">초기 가상 자금 15,000,000원</p></div><div class="pt-card" role="listitem"><p class="pt-card-label">누적 수익률</p><p class="pt-card-value pt-up">+0.16%</p><p class="pt-card-sub">+24,465원 (초기 자금 대비)</p></div><div class="pt-card" role="listitem"><p class="pt-card-label">현금 / 보유 평가액</p><p class="pt-card-value pt-card-value-stack"><span class="pt-stack"><span>현금 220,846원</span><span>평가 14,803,619원</span></span></p><p class="pt-card-sub">평가 손익 -79,295원</p></div><div class="pt-card" role="listitem"><p class="pt-card-label">실현 손익</p><p class="pt-card-value pt-up">+103,760원</p><p class="pt-card-sub">청산 49건 합계 · 수수료·세금 미반영</p></div><div class="pt-card" role="listitem"><p class="pt-card-label">청산 승률</p><p class="pt-card-value">38.8%</p><p class="pt-card-sub">청산 49건 · 19승 28패 2본전</p></div><div class="pt-card" role="listitem"><p class="pt-card-label">보유 종목</p><p class="pt-card-value">15종목</p><p class="pt-card-sub">동시 보유 최대 15종목</p></div></div>
 
-<p class="pt-note">청산 44건 평균 수익률 <strong>-0.19%</strong> · 평균 이익 <strong>+7.86%</strong> · 평균 손실 <strong>-5.15%</strong> · 최고 수익 <strong>엠젠솔루션 +29.99%</strong> · 최대 손실 <strong>일양약품우 -9.42%</strong></p>
+<p class="pt-note">청산 49건 평균 수익률 <strong>+0.21%</strong> · 평균 이익 <strong>+8.18%</strong> · 평균 손실 <strong>-5.19%</strong> · 최고 수익 <strong>엠젠솔루션 +29.99%</strong> · 최대 손실 <strong>일양약품우 -9.42%</strong></p>
 
 ## 청산 사유별 요약
 
 | 청산 사유 | 건수 | 평균 수익률 | 손익 합계 |
 | --- | ---: | ---: | ---: |
-| 익절(+15%) | 5건 | {badge:+22.93%:up} | {badge:+1,145,916원:up} |
-| 트레일링(고점 -5%) | 13건 | {badge:-0.18%:down} | {badge:-23,239원:down} |
-| 손절(-8%) | 14건 | {badge:-8.17%:down} | {badge:-1,140,498원:down} |
+| 익절(+15%) | 6건 | {badge:+22.19%:up} | {badge:+1,330,672원:up} |
+| 트레일링(고점 -5%) | 16건 | {badge:+0.35%:up} | {badge:+54,541원:up} |
+| 손절(-8%) | 15건 | {badge:-8.16%:down} | {badge:-1,220,048원:down} |
 | 시간청산 | 12건 | {badge:-0.52%:down} | {badge:-61,405원:down} |
-| **합계** | **44건** | {badge:-0.19%:down} | {badge:-79,226원:down} |
+| **합계** | **49건** | {badge:+0.21%:up} | {badge:+103,760원:up} |
 
 익절·트레일링·손절·시간청산은 추적기에 설정된 매매 규칙의 `reason_code` 기준으로 묶었습니다. 손익 합계는 각 청산 거래의 실현 손익을 더한 값입니다.
 
@@ -29,28 +29,33 @@ description: "KIS 매수 시그널 기반 가상 모의매매 추적 기록입�
 
 | 종목 | 매수일 | 매수가 | 현재가 | 수익률 | 보유일 | 신호 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| [삼목에스폼](https://moneycalai.com/chart-tool?code=018310) | 2026-12-16 | 14,640 | 15,040 | {badge:+2.73%:up} | 6일 | 5건 |
-| [금화피에스시](https://moneycalai.com/chart-tool?code=036190) | 2026-12-23 | 34,150 | 35,000 | {badge:+2.49%:up} | 1일 | 6건 |
-| [인바이오젠](https://moneycalai.com/chart-tool?code=101140) | 2026-12-22 | 4,630 | 4,650 | {badge:+0.43%:up} | 2일 | 5건 |
-| [파이온엑스](https://moneycalai.com/chart-tool?code=900100) | 2026-12-24 | 1,131 | 1,131 | {badge:0.00%:neutral} | 0일 | 5건 |
-| [알체라](https://moneycalai.com/chart-tool?code=347860) | 2026-12-24 | 1,305 | 1,305 | {badge:0.00%:neutral} | 0일 | 5건 |
-| [옵티팜](https://moneycalai.com/chart-tool?code=153710) | 2026-12-24 | 4,175 | 4,175 | {badge:0.00%:neutral} | 0일 | 6건 |
-| [디티씨](https://moneycalai.com/chart-tool?code=066670) | 2026-12-24 | 3,250 | 3,250 | {badge:0.00%:neutral} | 0일 | 5건 |
-| [태원물산](https://moneycalai.com/chart-tool?code=001420) | 2026-12-24 | 2,200 | 2,200 | {badge:0.00%:neutral} | 0일 | 4건 |
-| [율촌](https://moneycalai.com/chart-tool?code=146060) | 2026-12-21 | 1,008 | 1,003 | {badge:-0.50%:down} | 3일 | 7건 |
-| [동부건설우](https://moneycalai.com/chart-tool?code=005965) | 2026-12-14 | 15,730 | 15,650 | {badge:-0.51%:down} | 8일 | 7건 |
-| [한국카본](https://moneycalai.com/chart-tool?code=017960) | 2026-12-18 | 13,910 | 13,740 | {badge:-1.22%:down} | 4일 | 5건 |
-| [제이엔비](https://moneycalai.com/chart-tool?code=452160) | 2026-12-17 | 3,070 | 3,025 | {badge:-1.47%:down} | 5일 | 5건 |
-| [와이랩](https://moneycalai.com/chart-tool?code=432430) | 2026-12-17 | 1,531 | 1,498 | {badge:-2.16%:down} | 5일 | 6건 |
-| [영흥](https://moneycalai.com/chart-tool?code=012160) | 2026-12-22 | 1,816 | 1,732 | {badge:-4.63%:down} | 2일 | 5건 |
-| [에어레인](https://moneycalai.com/chart-tool?code=163280) | 2026-12-18 | 3,775 | 3,595 | {badge:-4.77%:down} | 4일 | 6건 |
+| [삼목에스폼](https://moneycalai.com/chart-tool?code=018310) | 2026-12-16 | 14,640 | 14,970 | {badge:+2.25%:up} | 7일 | 5건 |
+| [동부건설우](https://moneycalai.com/chart-tool?code=005965) | 2026-12-14 | 15,730 | 15,990 | {badge:+1.65%:up} | 9일 | 7건 |
+| [금화피에스시](https://moneycalai.com/chart-tool?code=036190) | 2026-12-23 | 34,150 | 34,650 | {badge:+1.46%:up} | 2일 | 6건 |
+| [디티씨](https://moneycalai.com/chart-tool?code=066670) | 2026-12-24 | 3,250 | 3,295 | {badge:+1.38%:up} | 1일 | 5건 |
+| [옵티팜](https://moneycalai.com/chart-tool?code=153710) | 2026-12-24 | 4,175 | 4,180 | {badge:+0.12%:up} | 1일 | 6건 |
+| [크레버스](https://moneycalai.com/chart-tool?code=096240) | 2026-12-28 | 8,180 | 8,180 | {badge:0.00%:neutral} | 0일 | 5건 |
+| [테크엘](https://moneycalai.com/chart-tool?code=064520) | 2026-12-28 | 1,427 | 1,427 | {badge:0.00%:neutral} | 0일 | 5건 |
+| [KH바텍](https://moneycalai.com/chart-tool?code=060720) | 2026-12-28 | 19,300 | 19,300 | {badge:0.00%:neutral} | 0일 | 5건 |
+| [LG생활건강우](https://moneycalai.com/chart-tool?code=051905) | 2026-12-28 | 95,500 | 95,500 | {badge:0.00%:neutral} | 0일 | 7건 |
+| [포스코엠텍](https://moneycalai.com/chart-tool?code=009520) | 2026-12-28 | 11,960 | 11,960 | {badge:0.00%:neutral} | 0일 | 5건 |
+| [율촌](https://moneycalai.com/chart-tool?code=146060) | 2026-12-21 | 1,008 | 994 | {badge:-1.39%:down} | 4일 | 7건 |
+| [한국카본](https://moneycalai.com/chart-tool?code=017960) | 2026-12-18 | 13,910 | 13,570 | {badge:-2.44%:down} | 5일 | 5건 |
+| [와이랩](https://moneycalai.com/chart-tool?code=432430) | 2026-12-17 | 1,531 | 1,477 | {badge:-3.53%:down} | 6일 | 6건 |
+| [에어레인](https://moneycalai.com/chart-tool?code=163280) | 2026-12-18 | 3,775 | 3,635 | {badge:-3.71%:down} | 5일 | 6건 |
+| [제이엔비](https://moneycalai.com/chart-tool?code=452160) | 2026-12-17 | 3,070 | 2,955 | {badge:-3.75%:down} | 6일 | 5건 |
 
 종목명을 누르면 머니캘 차트분석기(`moneycalai.com/chart-tool?code=종목코드`)에서 해당 종목의 일봉 차트와 프라이스 액션 분석을 바로 볼 수 있습니다.
 
-## 최근 청산 종목 (44건)
+## 최근 청산 종목 (49건)
 
 | 종목 | 청산일 | 매수일 | 매수가 | 매도가 | 수익률 | 손익 | 청산 사유 |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| [파이온엑스](https://moneycalai.com/chart-tool?code=900100) | 2026-12-28 | 2026-12-24 | 1,131 | 1,340 | {badge:+18.48%:up} | {badge:+184,756원:up} | 익절(+15%, 갭상승 시가) |
+| [알체라](https://moneycalai.com/chart-tool?code=347860) | 2026-12-28 | 2026-12-24 | 1,305 | 1,415 | {badge:+8.43%:up} | {badge:+84,260원:up} | 트레일링 익절(고점 -5%) |
+| [태원물산](https://moneycalai.com/chart-tool?code=001420) | 2026-12-28 | 2026-12-24 | 2,200 | 2,260 | {badge:+2.73%:up} | {badge:+26,520원:up} | 트레일링 익절(고점 -5%) |
+| [인바이오젠](https://moneycalai.com/chart-tool?code=101140) | 2026-12-28 | 2026-12-22 | 4,630 | 4,260 | {badge:-7.99%:down} | {badge:-79,550원:down} | 손절(-8%) |
+| [영흥](https://moneycalai.com/chart-tool?code=012160) | 2026-12-28 | 2026-12-22 | 1,816 | 1,756 | {badge:-3.30%:down} | {badge:-33,000원:down} | 트레일링 이탈(갭하락, 고점 -5%) |
 | [주성코퍼레이션](https://moneycalai.com/chart-tool?code=109070) | 2026-12-24 | 2026-12-23 | 4,735 | 4,355 | {badge:-8.03%:down} | {badge:-80,180원:down} | 손절(-8%) |
 | [일양약품우](https://moneycalai.com/chart-tool?code=007575) | 2026-12-24 | 2026-12-21 | 7,750 | 7,020 | {badge:-9.42%:down} | {badge:-94,170원:down} | 손절(-8%, 갭하락 시가) |
 | [앱토크롬](https://moneycalai.com/chart-tool?code=109960) | 2026-12-24 | 2026-12-16 | 1,526 | 1,404 | {badge:-7.99%:down} | {badge:-79,910원:down} | 손절(-8%) |
